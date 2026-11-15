@@ -51,4 +51,31 @@ class Product extends Model
     {
         return $this->hasMany(StockAdjustment::class);
     }
+
+    public function hasPendingAdjustment(): bool
+    {
+        return $this->stockAdjustments()
+            ->where('status', StockAdjustment::STATUS_PENDING)
+            ->exists();
+    }
+
+    public function getHeldQuantity(): int
+    {
+        return (int) $this->stockAdjustments()
+            ->where('status', StockAdjustment::STATUS_PENDING)
+            ->get(['held_quantity', 'old_quantity', 'new_quantity'])
+            ->sum(function (StockAdjustment $adjustment): int {
+                $requestedReduction = max(
+                    0,
+                    (int) $adjustment->old_quantity - (int) $adjustment->new_quantity
+                );
+
+                return max((int) $adjustment->held_quantity, $requestedReduction);
+            });
+    }
+
+    public function getAvailableStock(): int
+    {
+        return max(0, $this->quantity - $this->getHeldQuantity());
+    }
 }

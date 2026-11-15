@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\StockAdjustment;
+use App\Models\StockTransaction;
 use App\Services\ActivityLogger;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -45,7 +47,7 @@ class StockAdjustmentController extends Controller
         }
 
         $adjustments = StockAdjustment::query()
-            ->with('product')
+            ->with(['product', 'creator', 'reviewer'])
             ->when($search, function ($query, $search) {
                 $query->where(function ($query) use ($search) {
                     $query->where('remarks', 'like', "%{$search}%")
@@ -78,67 +80,241 @@ class StockAdjustmentController extends Controller
         ));
     }
 
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'product_id' => [
+            'product_id' => ['required', 'exists:products,id'],
+
+            'reason' => [
                 'required',
-                'exists:products,id',
+                Rule::in(['Physical Count', 'Damaged', 'Expired', 'Other']),
             ],
-            'new_quantity' => [
-                'required',
+
+            'counted_quantity' => [
+                'required_if:reason,Physical Count',
+                'nullable',
                 'integer',
                 'min:0',
             ],
-            'reason' => [
-                'required',
-                Rule::in([
-                    'Physical Count',
-                    'Damaged',
-                    'Expired',
-                    'Other',
-                ]),
-            ],
-            'remarks' => [
+
+            'deduct_quantity' => [
+                'required_if:reason,Damaged,Expired',
                 'nullable',
-                'string',
-                'max:1000',
+                'integer',
+                'min:1',
             ],
+
+            'adjustment_action' => [
+                'required_if:reason,Other',
+                'nullable',
+                Rule::in(['add', 'deduct']),
+            ],
+
+            'other_quantity' => [
+                'required_if:reason,Other',
+                'nullable',
+                'integer',
+                'min:1',
+            ],
+
+            'remarks' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        DB::transaction(function () use ($validated) {
+        DB::transaction(function () use ($validated, $request) {
             $product = Product::where('is_active', true)
                 ->lockForUpdate()
                 ->findOrFail($validated['product_id']);
 
-            $oldQuantity = $product->quantity;
-            $newQuantity = $validated['new_quantity'];
-
-            if ($oldQuantity === $newQuantity) {
+            if ($product->hasPendingAdjustment()) {
                 throw ValidationException::withMessages([
-                    'new_quantity' => 'The new quantity must be different from the current stock.',
+                    'product_id' => 'This product already has a pending stock adjustment request.',
                 ]);
             }
 
-            $product->update([
-                'quantity' => $newQuantity,
-            ]);
+            $oldQuantity = (int) $product->quantity;
+
+            $newQuantity = 0;
+
+            switch ($validated['reason']) {
+                case 'Physical Count':
+                    $newQuantity = (int) $validated['counted_quantity'];
+                    break;
+
+                case 'Damaged':
+                case 'Expired':
+                    $deductQuantity = (int) $validated['deduct_quantity'];
+
+                    if ($deductQuantity > $oldQuantity) {
+                        throw ValidationException::withMessages([
+                            'deduct_quantity' => 'The deduction cannot exceed the current stock.',
+                        ]);
+                    }
+
+                    $newQuantity = $oldQuantity - $deductQuantity;
+                    break;
+
+                case 'Other':
+                    $quantity = (int) $validated['other_quantity'];
+
+                    if ($validated['adjustment_action'] === 'add') {
+                        $newQuantity = $oldQuantity + $quantity;
+                    } else {
+                        if ($quantity > $oldQuantity) {
+                            throw ValidationException::withMessages([
+                                'other_quantity' => 'The deduction cannot exceed the current stock.',
+                            ]);
+                        }
+
+                        $newQuantity = $oldQuantity - $quantity;
+                    }
+                    break;
+            }
+
+            if ($newQuantity === $oldQuantity) {
+                throw ValidationException::withMessages([
+                    'reason' => 'The proposed quantity must be different from current stock.',
+                ]);
+            }
+
+            $heldQuantity = max(0, $oldQuantity - $newQuantity);
 
             StockAdjustment::create([
                 'product_id' => $product->id,
                 'old_quantity' => $oldQuantity,
                 'new_quantity' => $newQuantity,
+                'held_quantity' => $heldQuantity,
                 'reason' => $validated['reason'],
                 'remarks' => $validated['remarks'] ?? null,
+                'status' => StockAdjustment::STATUS_PENDING,
+                'created_by' => $request->user()->id,
+                'submitted_at' => now(),
             ]);
 
             ActivityLogger::log(
-                'Stock Adjustment',
-                "Adjusted {$product->name} from {$oldQuantity} to {$newQuantity}. Reason: {$validated['reason']}",
-                'Inventory'
+                'Stock Adjustment Request',
+                "Submitted stock adjustment for {$product->name}. Current stock: {$oldQuantity}, proposed stock: {$newQuantity}. Reason: {$validated['reason']}",
+                'Inventory',
+                $request->user()->name
             );
         });
 
-        return back()->with('success', 'Stock adjusted successfully.');
+        return back()->with(
+            'success',
+            'Stock adjustment request submitted for Admin approval.'
+        );
+    }
+
+    public function approve(Request $request, StockAdjustment $stockAdjustment): RedirectResponse
+    {
+        abort_unless($request->user()->isAdmin(), 403);
+
+        $validated = $request->validate([
+            'review_notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        DB::transaction(function () use ($stockAdjustment, $request, $validated) {
+            $adjustment = StockAdjustment::whereKey($stockAdjustment->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($adjustment->status !== StockAdjustment::STATUS_PENDING) {
+                throw ValidationException::withMessages([
+                    'adjustment' => 'This adjustment has already been reviewed.',
+                ]);
+            }
+
+            $product = Product::whereKey($adjustment->product_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $quantityChange = (int) $adjustment->new_quantity - (int) $adjustment->old_quantity;
+
+            if ($quantityChange === 0) {
+                throw ValidationException::withMessages([
+                    'adjustment' => 'This adjustment does not change the recorded stock.',
+                ]);
+            }
+
+            $transactionType = $quantityChange > 0 ? 'in' : 'out';
+            $transactionQuantity = abs($quantityChange);
+
+            if ($quantityChange < 0 && $product->quantity < $transactionQuantity) {
+                throw ValidationException::withMessages([
+                    'adjustment' => 'There is not enough recorded stock to approve this adjustment. Review the pending stock movements first.',
+                ]);
+            }
+
+            $product->quantity += $quantityChange;
+            $product->save();
+
+            $transactionRemarks = "Stock adjustment #{$adjustment->id}: {$adjustment->reason}";
+
+            if (filled($adjustment->remarks)) {
+                $transactionRemarks .= ". {$adjustment->remarks}";
+            }
+
+            StockTransaction::create([
+                'product_id' => $product->id,
+                'type' => $transactionType,
+                'quantity' => $transactionQuantity,
+                'remarks' => $transactionRemarks,
+            ]);
+
+            $adjustment->update([
+                'status' => StockAdjustment::STATUS_APPROVED,
+                'reviewed_by' => $request->user()->id,
+                'reviewed_at' => now(),
+                'review_notes' => $validated['review_notes'] ?? null,
+            ]);
+
+            ActivityLogger::log(
+                'Stock Adjustment Approved',
+                "Approved adjustment for {$product->name}. Applied {$transactionType} movement of {$transactionQuantity} units. Current recorded stock: {$product->quantity}.",
+                'Inventory',
+                $request->user()->name
+            );
+        });
+
+        return back()->with('success', 'Stock adjustment approved successfully.');
+    }
+
+    public function reject(Request $request, StockAdjustment $stockAdjustment): RedirectResponse
+    {
+        abort_unless($request->user()->isAdmin(), 403);
+
+        $validated = $request->validate([
+            'review_notes' => ['required', 'string', 'max:1000'],
+        ]);
+
+        DB::transaction(function () use ($request, $stockAdjustment, $validated) {
+            $adjustment = StockAdjustment::whereKey($stockAdjustment->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($adjustment->status !== StockAdjustment::STATUS_PENDING) {
+                throw ValidationException::withMessages([
+                    'adjustment' => 'This adjustment has already been reviewed.',
+                ]);
+            }
+
+            $adjustment->update([
+                'status' => StockAdjustment::STATUS_REJECTED,
+                'reviewed_by' => $request->user()->id,
+                'reviewed_at' => now(),
+                'review_notes' => $validated['review_notes'],
+            ]);
+
+            ActivityLogger::log(
+                'Stock Adjustment Rejected',
+                "Rejected stock adjustment request #{$adjustment->id}. Reason: {$validated['review_notes']}",
+                'Inventory',
+                $request->user()->name
+            );
+        });
+
+        return back()->with(
+            'success',
+            'Stock adjustment rejected successfully.'
+        );
     }
 }

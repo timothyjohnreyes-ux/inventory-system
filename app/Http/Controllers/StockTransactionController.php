@@ -39,11 +39,14 @@ class StockTransactionController extends Controller
             }
 
             // Step 3: Update the product quantity
+
             if ($validated['type'] === 'out') {
-                if ($product->quantity < $quantity) {
+                $availableStock = $product->getAvailableStock();
+
+                if ($availableStock < $quantity) {
                     throw ValidationException::withMessages([
-                        'quantity' => 'Insufficient stock. Available quantity: '
-                            .$product->quantity,
+                        'quantity' => 'Insufficient available stock. Available quantity: '
+                            .$availableStock,
                     ]);
                 }
 
@@ -74,7 +77,8 @@ class StockTransactionController extends Controller
         ActivityLogger::log(
             $action,
             "{$label}: {$validated['quantity']} units of product {$product->name} (SKU: {$product->sku}).{$remarks}",
-            'Stock'
+            'Stock',
+            $request->user()->name
         );
 
         // Step 5: Return a success message

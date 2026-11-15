@@ -456,21 +456,29 @@ document.addEventListener('click', (event) => {
             }
         }
 
-        if (modal.id === 'stockAdjustmentModal') {
-            const newQuantityField = modal.querySelector('[name="new_quantity"]');
-            const reasonField = modal.querySelector('[name="reason"]');
-            const adjustmentRemarksField = modal.querySelector('[name="remarks"]');
 
-            if (newQuantityField) {
-                newQuantityField.value = '';
-            }
+        if (modal.id === 'stockAdjustmentModal') {
+            const reasonField = modal.querySelector('[name="reason"]');
+
+            const fields = [
+                'counted_quantity',
+                'deduct_quantity',
+                'adjustment_action',
+                'other_quantity',
+                'remarks',
+            ];
+
+            fields.forEach((name) => {
+                const field = modal.querySelector(`[name="${name}"]`);
+
+                if (field) {
+                    field.value = '';
+                }
+            });
 
             if (reasonField) {
                 reasonField.value = '';
-            }
-
-            if (adjustmentRemarksField) {
-                adjustmentRemarksField.value = '';
+                reasonField.dispatchEvent(new Event('change'));
             }
         }
 
@@ -518,3 +526,38 @@ document.addEventListener('keydown', (event) => {
         document.querySelectorAll('[data-modal]:not(.hidden)').forEach(closeModal);
     }
 });
+
+
+const adjustmentReason = document.getElementById('adjustment_reason');
+
+if (adjustmentReason) {
+    const physicalField = document.getElementById('physical-count-field');
+    const deductField = document.getElementById('deduct-quantity-field');
+    const otherField = document.getElementById('other-adjustment-field');
+
+    const updateAdjustmentFields = () => {
+        const reason = adjustmentReason.value;
+
+        const sections = [
+            { element: physicalField, active: reason === 'Physical Count' },
+            { element: deductField, active: ['Damaged', 'Expired'].includes(reason) },
+            { element: otherField, active: reason === 'Other' },
+        ];
+
+        sections.forEach(({ element, active }) => {
+            if (!element) return;
+
+            element.classList.toggle('hidden', !active);
+
+            element.querySelectorAll('input, select').forEach((field) => {
+                field.disabled = !active;
+                field.required = active;
+            });
+        });
+    };
+
+    adjustmentReason.addEventListener('change', updateAdjustmentFields);
+
+    updateAdjustmentFields();
+}
+
