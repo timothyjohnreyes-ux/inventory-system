@@ -11,10 +11,12 @@
         <h1 class="wrap-anywhere text-3xl font-bold tracking-tight text-slate-950">{{ $product->name }}</h1>
         <p class="mt-2 wrap-anywhere font-mono text-sm text-slate-500">{{ $product->sku }}</p>
     </div>
+    @if (auth()->user()->isAdmin())
     <button type="button" data-modal-open="editProductDetailModal" data-form-action="{{ route('products.update', $product->id) }}" data-name="{{ $product->name }}" data-category-id="{{ $product->category_id }}" data-quantity="{{ $product->quantity }}" data-reorder-level="{{ $product->reorder_level }}" data-price="{{ $product->price }}" data-description="{{ $product->description }}" class="inline-flex w-fit items-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-sky-600/20 transition hover:bg-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2">
         <svg aria-hidden="true" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m16.862 4.487 1.688-1.688a2.121 2.121 0 0 1 3 3l-9.193 9.193-4.125 1.125 1.125-4.125 7.505-7.505Z" /></svg>
         Edit product
     </button>
+    @endif
 </div>
 
 <div class="grid gap-4 sm:grid-cols-2">
@@ -50,6 +52,7 @@
     </dl>
 </section>
 
+@if (auth()->user()->isAdmin())
 <div id="editProductDetailModal" data-modal class="fixed inset-0 z-50 {{ $errors->any() && old('form_type') === 'edit_product_detail' ? 'flex' : 'hidden' }} items-center justify-center bg-slate-950/60 p-4">
     <div class="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20">
         <div class="flex items-center justify-between border-b border-slate-200 px-6 py-5">
@@ -132,4 +135,5 @@
         </form>
     </div>
 </div>
+@endif
 @endsection

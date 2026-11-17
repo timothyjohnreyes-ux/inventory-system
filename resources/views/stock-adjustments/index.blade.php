@@ -77,7 +77,9 @@
                     <th scope="col" class="px-4 py-3.5 font-semibold">Remarks</th>
                     <th scope="col" class="px-4 py-3.5 font-semibold">Created at</th>
                     <th scope="col" class="px-4 py-3.5 font-semibold">Status</th>
+                    @if (auth()->user()->isAdmin())
                     <th scope="col" class="px-4 py-3.5 font-semibold">Actions</th>
+                    @endif
                 </tr>
             </thead>
             <tbody id="stock-adjustment-results-body" class="divide-y divide-slate-100 bg-white">
@@ -131,8 +133,9 @@
                         @endif
                     </td>
 
+                    @if (auth()->user()->isAdmin())
                     <td class="min-w-64 px-4 py-3.5">
-                        @if (auth()->user()->isAdmin() && $adjustment->status === 'pending')
+                        @if ($adjustment->status === 'pending')
                         <div class="flex flex-col gap-2">
                             <form action="{{ route('stock-adjustments.approve', $adjustment) }}" method="POST">
                                 @csrf
@@ -164,10 +167,11 @@
                         <span class="text-xs text-slate-400">No actions available</span>
                         @endif
                     </td>
+                    @endif
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="11" class="px-6 py-16 text-center">
+                    <td colspan="{{ auth()->user()->isAdmin() ? 11 : 10 }}" class="px-6 py-16 text-center">
                         <p class="text-base font-semibold text-slate-900">No stock adjustments found</p>
                         <p class="mt-1 text-sm text-slate-500">Try a different search or reason.</p>
                     </td>

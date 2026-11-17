@@ -8,6 +8,7 @@
         <h1 class="text-3xl font-bold tracking-tight text-slate-950">Products</h1>
         <p class="mt-2 text-sm text-slate-500">Manage product details and keep stock levels up to date.</p>
     </div>
+    @if (auth()->user()->isAdmin())
     <button
         type="button"
         id="openAddProductModal"
@@ -18,6 +19,7 @@
         </svg>
         Add product
     </button>
+    @endif
 </div>
 
 <section class="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="product-filters-heading">
@@ -247,6 +249,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
                             </svg>
                         </a>
+                        @if (auth()->user()->isAdmin() || auth()->user()->isStaff())
                         @if ($product->is_active)
                         <button
                             type="button"
@@ -279,6 +282,8 @@
                             </svg>
                         </button>
                         @endif
+                        @endif
+                        @if (auth()->user()->isAdmin() || (auth()->user()->isStaff() && ($product->is_active || $hasPendingAdjustment)))
                         <div data-menu class="relative">
                             <button type="button" data-menu-toggle aria-label="More actions for {{ $product->name }}" title="More actions" class="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400">
                                 <svg aria-hidden="true" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -286,7 +291,7 @@
                                 </svg>
                             </button>
                             <div data-menu-content class="fixed z-50 hidden w-40 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg shadow-slate-900/10">
-                                @if ($product->is_active && ! $hasPendingAdjustment)
+                                @if ((auth()->user()->isAdmin() || auth()->user()->isStaff()) && $product->is_active && ! $hasPendingAdjustment)
                                 <button
                                     type="button"
                                     data-modal-open="stockAdjustmentModal"
@@ -296,11 +301,12 @@
                                     class="flex w-full items-center rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-700 hover:bg-slate-50">
                                     Adjust stock
                                 </button>
-                                @elseif ($hasPendingAdjustment)
+                                @elseif ((auth()->user()->isAdmin() || auth()->user()->isStaff()) && $hasPendingAdjustment)
                                 <span class="block px-3 py-2 text-sm font-medium text-amber-700">
                                     Adjustment pending
                                 </span>
                                 @endif
+                                @if (auth()->user()->isAdmin())
                                 <button
                                     type="button"
                                     data-modal-open="editProductModal"
@@ -323,8 +329,10 @@
                                         {{ $product->is_active ? 'Archive' : 'Reactivate' }}
                                     </button>
                                 </form>
+                                @endif
                             </div>
                         </div>
+                        @endif
                     </div>
                 </td>
 
@@ -347,6 +355,7 @@
     {{ $products->links() }}
 </div>
 
+@if (auth()->user()->isAdmin() || auth()->user()->isStaff())
 {{-- Stock In Modal --}}
 <div
     id="stockInModal"
@@ -407,6 +416,8 @@
     </div>
 </div>
 
+@endif
+@if (auth()->user()->isAdmin() || auth()->user()->isStaff())
 {{-- Stock Out Modal --}}
 <div
     id="stockOutModal"
@@ -461,6 +472,8 @@
     </div>
 </div>
 
+@endif
+@if (auth()->user()->isAdmin() || auth()->user()->isStaff())
 {{-- Stock Adjustment Modal --}}
 <div
     id="stockAdjustmentModal"
@@ -606,6 +619,8 @@
     </div>
 </div>
 
+@endif
+@if (auth()->user()->isAdmin())
 {{-- Add Product Modal --}}
 <div
     id="addProductModal"
@@ -819,6 +834,8 @@
     </div>
 </div>
 
+@endif
+@if (auth()->user()->isAdmin())
 {{-- Edit Product Modal --}}
 <div
     id="editProductModal"
@@ -920,4 +937,5 @@
         </form>
     </div>
 </div>
+@endif
 @endsection

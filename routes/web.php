@@ -1,3 +1,4 @@
+
 <?php
 
 use App\Http\Controllers\ActivityLogController;
@@ -22,38 +23,72 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+
+    // Dashboard - All authenticated users
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
 
-    Route::resource('products', ProductController::class)->except(['destroy']);
-    Route::patch('/products/{id}/toggle-status', [ProductController::class, 'toggleStatus'])
-        ->name('products.toggle-status');
+    // Product and Category viewing - All roles
+    Route::middleware('role:admin,staff,viewer')->group(function () {
 
-    Route::resource('categories', CategoryController::class);
+        Route::resource('products', ProductController::class)
+            ->only(['index', 'show']);
 
-    Route::post('/stock-transactions', [StockTransactionController::class, 'store'])
-        ->name('stock-transactions.store');
+        Route::resource('categories', CategoryController::class)
+            ->only(['index', 'show']);
 
-    Route::get('/stock-transactions', [StockTransactionController::class, 'index'])
-        ->name('stock-transactions.index');
+        // Stock transaction history
+        Route::get('/stock-transactions', [StockTransactionController::class, 'index'])
+            ->name('stock-transactions.index');
 
-    Route::get('/activity-logs', [ActivityLogController::class, 'index'])
-        ->name('activity-logs.index');
+        // Stock adjustment history
+        Route::get('/stock-adjustments', [StockAdjustmentController::class, 'index'])
+            ->name('stock-adjustments.index');
+    });
 
-    Route::post('/stock-adjustments', [StockAdjustmentController::class, 'store'])
-        ->name('stock-adjustments.store');
+    // Inventory operations - Admin and Staff
+    Route::middleware('role:admin,staff')->group(function () {
 
-    Route::get('/stock-adjustments', [StockAdjustmentController::class, 'index'])
-        ->name('stock-adjustments.index');
+        // Stock In / Stock Out
+        Route::post('/stock-transactions', [StockTransactionController::class, 'store'])
+            ->name('stock-transactions.store');
 
-    Route::patch('/stock-adjustments/{stockAdjustment}/approve', [
-        StockAdjustmentController::class, 'approve'])
-        ->name('stock-adjustments.approve');
+        // Submit stock adjustment
+        Route::post('/stock-adjustments', [StockAdjustmentController::class, 'store'])
+            ->name('stock-adjustments.store');
+    });
 
-    Route::patch('/stock-adjustments/{stockAdjustment}/reject', [
-        StockAdjustmentController::class, 'reject'])
-        ->name('stock-adjustments.reject');
+    // Admin only
+    Route::middleware('role:admin')->group(function () {
 
+        // Product Management
+        Route::resource('products', ProductController::class)
+            ->only(['create', 'store', 'edit', 'update']);
+
+        Route::patch('/products/{id}/toggle-status', [ProductController::class, 'toggleStatus'])
+            ->name('products.toggle-status');
+
+        // Category Management
+        Route::resource('categories', CategoryController::class)
+            ->only(['create', 'store', 'edit', 'update', 'destroy']);
+
+        // Stock Adjustment Approval / Rejection
+        Route::patch('/stock-adjustments/{stockAdjustment}/approve', [
+            StockAdjustmentController::class,
+            'approve'
+        ])->name('stock-adjustments.approve');
+
+        Route::patch('/stock-adjustments/{stockAdjustment}/reject', [
+            StockAdjustmentController::class,
+            'reject'
+        ])->name('stock-adjustments.reject');
+
+        // Activity Logs
+        Route::get('/activity-logs', [ActivityLogController::class, 'index'])
+            ->name('activity-logs.index');
+    });
+
+    // Logout - All authenticated users
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
 });

@@ -106,6 +106,7 @@ default => 'Inventory',
                     @endif
                 </a>
 
+                @if (auth()->user()->isAdmin())
                 <a href="{{ route('activity-logs.index') }}" @class([ 'group flex w-full items-center justify-between gap-5 rounded-xl px-4 py-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2' , 'bg-sky-600 text-white shadow-sm shadow-sky-600/20'=> request()->routeIs('activity-logs.*'),
                     'text-slate-600 hover:bg-slate-100 hover:text-slate-950' => ! request()->routeIs('activity-logs.*'),
                     ]) @if (request()->routeIs('activity-logs.*')) aria-current="page" @endif>
@@ -121,19 +122,18 @@ default => 'Inventory',
                     </span>
                     @endif
                 </a>
+                @endif
 
 
-                <form action="{{ route('logout') }}" method="POST" class="mt-3 lg:hidden">
-                    @csrf
-
-                    <button
-                        type="submit"
-                        class="w-full rounded-xl bg-red-50 px-4 py-3
-               text-center text-sm font-semibold text-red-600
-               transition hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2">
-                        Logout
-                    </button>
-                </form>
+                <button
+                    type="button"
+                    data-modal-open="logoutConfirmModal"
+                    class="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700 transition hover:border-rose-300 hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 lg:hidden">
+                    <svg aria-hidden="true" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15.75 8.25V5.5A1.75 1.75 0 0 0 14 3.75H6.5A1.75 1.75 0 0 0 4.75 5.5v13A1.75 1.75 0 0 0 6.5 20.25H14a1.75 1.75 0 0 0 1.75-1.75v-2.75M10 12h10m0 0-3.5-3.5M20 12l-3.5 3.5" />
+                    </svg>
+                    Log out
+                </button>
 
             </nav>
 
@@ -144,17 +144,15 @@ default => 'Inventory',
                 </div>
 
 
-                <form action="{{ route('logout') }}" method="POST" class="mt-3">
-                    @csrf
-
-                    <button
-                        type="submit"
-                        class="w-full rounded-xl bg-red-50 px-4 py-3
-               text-sm font-semibold text-red-600 transition
-               hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2">
-                        Logout
-                    </button>
-                </form>
+                <button
+                    type="button"
+                    data-modal-open="logoutConfirmModal"
+                    class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-white px-4 py-3 text-sm font-semibold text-rose-700 transition hover:border-rose-300 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2">
+                    <svg aria-hidden="true" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15.75 8.25V5.5A1.75 1.75 0 0 0 14 3.75H6.5A1.75 1.75 0 0 0 4.75 5.5v13A1.75 1.75 0 0 0 6.5 20.25H14a1.75 1.75 0 0 0 1.75-1.75v-2.75M10 12h10m0 0-3.5-3.5M20 12l-3.5 3.5" />
+                    </svg>
+                    Log out
+                </button>
 
             </div>
         </aside>
@@ -166,10 +164,25 @@ default => 'Inventory',
                         <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">TIM Inventory</p>
                         <p class="truncate text-sm font-semibold text-slate-800">{{ $currentSection }}</p>
                     </div>
-                    <div class="hidden items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600 sm:inline-flex">
-                        <span class="h-1.5 w-1.5 rounded-full bg-sky-500"></span>
-                        Inventory management
+
+                    @auth
+                    <div class="flex max-w-[min(18rem,55vw)] items-center gap-3 px-3 py-2 shadow-sm shadow-slate-900/[0.03] sm:max-w-72 sm:px-4">
+                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 text-sm font-bold uppercase text-white shadow-sm shadow-sky-600/20" aria-hidden="true">
+                            {{ \Illuminate\Support\Str::substr(auth()->user()->name, 0, 1) }}
+                        </div>
+
+                        <div class="min-w-0 flex-1">
+                            <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">Signed in as</p>
+                            <p class="truncate text-sm font-semibold leading-5 text-slate-900" title="{{ auth()->user()->name }}">
+                                {{ auth()->user()->name }}
+                            </p>
+                        </div>
+
+                        <span class="shrink-0 rounded-full bg-sky-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-sky-700 ring-1 ring-inset ring-sky-100">
+                            {{ auth()->user()->role }}
+                        </span>
                     </div>
+                    @endauth
                 </div>
             </header>
 
@@ -218,6 +231,37 @@ default => 'Inventory',
 
                 @yield('content')
             </main>
+        </div>
+    </div>
+
+    <div id="logoutConfirmModal" data-modal role="alertdialog" aria-modal="true" aria-labelledby="logout-confirm-title" aria-describedby="logout-confirm-description" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+        <div class="w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl shadow-slate-950/25">
+            <div class="p-6 sm:p-7">
+                <div class="flex items-start gap-4">
+                    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 ring-1 ring-inset ring-rose-100">
+                        <svg aria-hidden="true" class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15.75 8.25V5.5A1.75 1.75 0 0 0 14 3.75H6.5A1.75 1.75 0 0 0 4.75 5.5v13A1.75 1.75 0 0 0 6.5 20.25H14a1.75 1.75 0 0 0 1.75-1.75v-2.75M10 12h10m0 0-3.5-3.5M20 12l-3.5 3.5" />
+                        </svg>
+                    </span>
+                    <div class="min-w-0 pt-0.5">
+                        <h2 id="logout-confirm-title" class="text-lg font-bold tracking-tight text-slate-950">Log out of TIM Inventory?</h2>
+                        <p id="logout-confirm-description" class="mt-2 text-sm leading-6 text-slate-600">You can sign back in anytime with your account.</p>
+                    </div>
+                </div>
+
+                <div class="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                    <button type="button" data-modal-close class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2">Cancel</button>
+                    <form action="{{ route('logout') }}" method="POST">
+                        @csrf
+                        <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-rose-600/20 transition hover:bg-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 sm:w-auto">
+                            <svg aria-hidden="true" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15.75 8.25V5.5A1.75 1.75 0 0 0 14 3.75H6.5A1.75 1.75 0 0 0 4.75 5.5v13A1.75 1.75 0 0 0 6.5 20.25H14a1.75 1.75 0 0 0 1.75-1.75v-2.75M10 12h10m0 0-3.5-3.5M20 12l-3.5 3.5" />
+                            </svg>
+                            Log out
+                        </button>
+                    </form>
+                </div>
+            </div>
         </div>
     </div>
 </body>

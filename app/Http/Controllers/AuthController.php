@@ -20,12 +20,15 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        if (! Auth::attempt($credentials)) {
+        if (! Auth::attempt([
+            ...$credentials,
+            'is_active' => true,
+        ])) {
             throw ValidationException::withMessages([
-                'email' => 'Invalid email or password.',
+                'email' => 'Invalid email or password, or your account is inactive.',
             ]);
         }
-
+        
         $request->session()->regenerate();
 
         return redirect()->intended(
