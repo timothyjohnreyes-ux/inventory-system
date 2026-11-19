@@ -24,7 +24,7 @@
         <span id="activity-result-count" class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">{{ $activityLogs->total() }} {{ \Illuminate\Support\Str::plural('result', $activityLogs->total()) }}</span>
     </div>
 
-    <form id="activity-filters-form" action="{{ route('activity-logs.index') }}" method="GET" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(12rem,0.4fr)_minmax(10rem,0.35fr)_minmax(10rem,0.35fr)_auto] sm:items-end">
+    <form id="activity-filters-form" action="{{ route('activity-logs.index') }}" method="GET" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(11rem,0.4fr)_minmax(11rem,0.45fr)_minmax(10rem,0.35fr)_minmax(10rem,0.35fr)_auto] sm:items-end">
         <div>
             <label for="activity-search" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Search</label>
             <input id="activity-search" type="search" name="search" value="{{ request('search') }}" placeholder="Search activity..." class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
@@ -36,6 +36,16 @@
                 @foreach ($modules as $module)
                     <option value="{{ $module }}" @selected(request('module') === $module)>{{ $module }}</option>
                 @endforeach
+            </select>
+        </div>
+        <div>
+            <label for="activity-user" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">User</label>
+            <select name="user_name" id="activity-user" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-700 shadow-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
+                <option value="">All users</option>
+                @foreach ($users as $activityUser)
+                <option value="{{ $activityUser->name }}" @selected($userFilter === $activityUser->name)>{{ $activityUser->name }}</option>
+                @endforeach
+                <option value="unassigned" @selected($userFilter === 'unassigned')>System / Unknown</option>
             </select>
         </div>
         <div>

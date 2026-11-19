@@ -122,6 +122,13 @@ default => 'Inventory',
                     </span>
                     @endif
                 </a>
+
+                <a href="{{ route('users.index') }}" @class([ 'group flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2', 'bg-sky-600 text-white shadow-sm shadow-sky-600/20' => request()->routeIs('users.*'), 'text-slate-600 hover:bg-slate-100 hover:text-slate-950' => ! request()->routeIs('users.*') ]) @if (request()->routeIs('users.*')) aria-current="page" @endif>
+                    <svg aria-hidden="true" class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m16 0v-2a4 4 0 0 0-3-3.87M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm8-1a4 4 0 1 0 0-8" />
+                    </svg>
+                    User Management
+                </a>
                 @endif
 
 

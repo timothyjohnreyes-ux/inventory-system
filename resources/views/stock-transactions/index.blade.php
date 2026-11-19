@@ -19,12 +19,12 @@
     <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
         <div>
             <h2 id="stock-filters-heading" class="text-base font-semibold text-slate-900">Find transactions</h2>
-            <p class="mt-1 text-sm text-slate-500">Search by product, SKU, or remarks, then filter by movement type and date range.</p>
+            <p class="mt-1 text-sm text-slate-500">Search by product, SKU, or remarks, then filter by movement, user, and date range.</p>
         </div>
         <span id="stock-result-count" class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">{{ $transactions->total() }} {{ \Illuminate\Support\Str::plural('result', $transactions->total()) }}</span>
     </div>
 
-    <form id="stock-filters-form" action="{{ route('stock-transactions.index') }}" method="GET" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(12rem,0.4fr)_minmax(10rem,0.35fr)_minmax(10rem,0.35fr)_auto] sm:items-end">
+    <form id="stock-filters-form" action="{{ route('stock-transactions.index') }}" method="GET" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(11rem,0.4fr)_minmax(11rem,0.45fr)_minmax(10rem,0.35fr)_minmax(10rem,0.35fr)_auto] sm:items-end">
         <div>
             <label for="stock-search" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Search</label>
             <input id="stock-search" type="search" name="search" value="{{ $search }}" placeholder="Product, SKU, or remarks" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
@@ -35,6 +35,16 @@
                 <option value="">All movements</option>
                 <option value="in" @selected($type === 'in')>Stock in</option>
                 <option value="out" @selected($type === 'out')>Stock out</option>
+            </select>
+        </div>
+        <div>
+            <label for="stock-user" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Recorded by</label>
+            <select name="user_id" id="stock-user" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-700 shadow-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
+                <option value="">All users</option>
+                @foreach ($users as $transactionUser)
+                <option value="{{ $transactionUser->id }}" @selected((string) $userIdFilter === (string) $transactionUser->id)>{{ $transactionUser->name }}</option>
+                @endforeach
+                <option value="unassigned" @selected($userIdFilter === 'unassigned')>Unassigned / legacy</option>
             </select>
         </div>
         <div>
@@ -63,16 +73,17 @@
         </span>
     </div>
 
-    <div>
-        <table class="w-full table-fixed divide-y divide-slate-200 text-left text-xs sm:text-sm">
+    <div class="overflow-x-auto">
+        <table class="min-w-[900px] w-full table-fixed divide-y divide-slate-200 text-left text-xs sm:text-sm">
             <colgroup>
-                <col class="w-[9%]">
-                <col class="w-[18%]">
-                <col class="w-[11%]">
-                <col class="w-[12%]">
+                <col class="w-[7%]">
+                <col class="w-[16%]">
                 <col class="w-[10%]">
+                <col class="w-[11%]">
+                <col class="w-[14%]">
+                <col class="w-[8%]">
+                <col class="w-[21%]">
                 <col class="w-[13%]">
-                <col class="w-[27%]">
             </colgroup>
             <thead class="bg-slate-50/80 text-[10px] uppercase tracking-wide text-slate-500 sm:text-[11px] sm:tracking-[0.12em]">
                 <tr>
@@ -80,6 +91,7 @@
                     <th scope="col" class="px-1 py-2 font-semibold sm:px-2 sm:py-3.5">Product</th>
                     <th scope="col" class="px-1 py-2 font-semibold sm:px-2 sm:py-3.5">SKU</th>
                     <th scope="col" class="px-1 py-2 font-semibold sm:px-2 sm:py-3.5">Move</th>
+                    <th scope="col" class="px-1 py-2 font-semibold sm:px-2 sm:py-3.5">User</th>
                     <th scope="col" class="px-1 py-2 text-right font-semibold sm:px-2 sm:py-3.5">Qty</th>
                     <th scope="col" class="px-1 py-2 font-semibold sm:px-2 sm:py-3.5">Remarks</th>
                     <th scope="col" class="px-1 py-2 font-semibold sm:px-2 sm:py-3.5">Created at</th>
@@ -110,6 +122,9 @@
                                 </span>
                             @endif
                         </td>
+                        <td class="overflow-hidden px-1 py-2 text-slate-600 sm:px-2 sm:py-3.5" title="{{ $transaction->user?->name ?? 'Unassigned / legacy transaction' }}">
+                            <span class="block truncate">{{ $transaction->user?->name ?? 'Unknown user' }}</span>
+                        </td>
                         <td class="overflow-hidden px-1 py-2 text-right font-bold text-[10px] sm:px-2 sm:py-3.5 sm:text-sm {{ $transaction->type === 'in' ? 'text-emerald-700' : 'text-orange-700' }}">
                             @if ($transaction->type === 'in')
                                 +{{ number_format($transaction->quantity) }}
@@ -133,7 +148,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="px-6 py-16 text-center">
+                        <td colspan="8" class="px-6 py-16 text-center">
                             <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
                                 <svg aria-hidden="true" class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6.75A2.75 2.75 0 0 1 6.75 4h10.5A2.75 2.75 0 0 1 20 6.75v10.5A2.75 2.75 0 0 1 17.25 20H6.75A2.75 2.75 0 0 1 4 17.25V6.75ZM8 8h8m-8 4h8m-8 4h4" /></svg>
                             </div>

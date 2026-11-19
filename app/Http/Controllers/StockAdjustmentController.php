@@ -255,6 +255,7 @@ class StockAdjustmentController extends Controller
 
             StockTransaction::create([
                 'product_id' => $product->id,
+                'user_id' => $request->user()->id,
                 'type' => $transactionType,
                 'quantity' => $transactionQuantity,
                 'remarks' => $transactionRemarks,

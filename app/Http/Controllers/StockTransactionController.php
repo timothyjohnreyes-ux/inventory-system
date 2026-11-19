@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\StockTransaction;
+use App\Models\User;
 use App\Services\ActivityLogger;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -25,7 +26,7 @@ class StockTransactionController extends Controller
         ]);
 
         // Step 2: Process the stock movement safely
-        $product = DB::transaction(function () use ($validated) {
+        $product = DB::transaction(function () use ($request, $validated) {
             $product = Product::whereKey($validated['product_id'])
                 ->lockForUpdate()
                 ->firstOrFail();
@@ -58,6 +59,7 @@ class StockTransactionController extends Controller
             // Step 4: Save the transaction history
             StockTransaction::create([
                 'product_id' => $product->id,
+                'user_id' => $request->user()->id,
                 'type' => $validated['type'],
                 'quantity' => $quantity,
                 'remarks' => $validated['remarks'] ?? null,
@@ -98,6 +100,29 @@ class StockTransactionController extends Controller
 
         $search = $request->input('search');
         $type = $request->input('type');
+        $userInput = $request->input('user_id');
+        $userIdFilter = null;
+
+        if ($userInput === 'unassigned') {
+            $userIdFilter = 'unassigned';
+        } elseif (is_string($userInput) && ctype_digit($userInput) && (int) $userInput > 0) {
+            $userIdFilter = User::query()
+                ->whereKey((int) $userInput)
+                ->exists()
+                ? (int) $userInput
+                : null;
+        }
+
+        $users = User::query()
+            ->where(function ($query) {
+                $query->whereIn('role', [User::ROLE_ADMIN, User::ROLE_STAFF])
+                    ->orWhereIn('id', StockTransaction::query()
+                        ->select('user_id')
+                        ->whereNotNull('user_id')
+                        ->distinct());
+            })
+            ->orderBy('name')
+            ->get(['id', 'name']);
         $dateRules = [
             'start_date' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
             'end_date' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
@@ -120,7 +145,7 @@ class StockTransactionController extends Controller
         }
 
         $transactions = StockTransaction::query()
-            ->with('product')
+            ->with(['product', 'user'])
             ->when($search, function ($query, $search) {
                 $query->where(function ($query) use ($search) {
                     $query->where('remarks', 'like', "%{$search}%")
@@ -132,6 +157,12 @@ class StockTransactionController extends Controller
             })
             ->when($type, function ($query, $type) {
                 $query->where('type', $type);
+            })
+            ->when($userIdFilter === 'unassigned', function ($query) {
+                $query->whereNull('user_id');
+            })
+            ->when(is_int($userIdFilter), function ($query) use ($userIdFilter) {
+                $query->where('user_id', $userIdFilter);
             })
             ->when($dateFilters['start_date'] ?? null, function ($query, $startDate) {
                 $query->whereDate('created_at', '>=', $startDate);
@@ -147,6 +178,8 @@ class StockTransactionController extends Controller
             'transactions',
             'search',
             'type',
+            'users',
+            'userIdFilter',
             'startDate',
             'endDate'
         ));

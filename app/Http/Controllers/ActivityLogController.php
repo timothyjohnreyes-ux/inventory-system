@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -28,6 +29,18 @@ class ActivityLogController extends Controller
         $startDate = $dateFilters['start_date'] ?? '';
         $endDate = $dateFilters['end_date'] ?? '';
 
+        $userFilter = $request->input('user_name');
+        // Populate the filter from registered accounts, including users who have not generated an activity log yet.
+        $users = User::query()
+            ->select('name')
+            ->distinct()
+            ->orderBy('name')
+            ->get();
+
+        if (! is_string($userFilter) || ($userFilter !== 'unassigned' && ! $users->contains('name', $userFilter))) {
+            $userFilter = null;
+        }
+
         $query = ActivityLog::query()->latest();
 
         if ($request->filled('search')) {
@@ -43,6 +56,15 @@ class ActivityLogController extends Controller
 
         if ($request->filled('module')) {
             $query->where('module', $request->input('module'));
+        }
+
+        if ($userFilter === 'unassigned') {
+            $query->where(function ($query) {
+                $query->whereNull('user_name')
+                    ->orWhere('user_name', '');
+            });
+        } elseif ($userFilter !== null) {
+            $query->where('user_name', $userFilter);
         }
 
         if ($dateFilters['start_date'] ?? null) {
@@ -66,6 +88,8 @@ class ActivityLogController extends Controller
         return view('activity-logs.index', compact(
             'activityLogs',
             'modules',
+            'users',
+            'userFilter',
             'startDate',
             'endDate'
         ));

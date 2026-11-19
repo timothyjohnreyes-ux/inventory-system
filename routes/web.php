@@ -8,6 +8,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\StockAdjustmentController;
 use App\Http\Controllers\StockTransactionController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -75,17 +76,21 @@ Route::middleware('auth')->group(function () {
         // Stock Adjustment Approval / Rejection
         Route::patch('/stock-adjustments/{stockAdjustment}/approve', [
             StockAdjustmentController::class,
-            'approve'
+            'approve',
         ])->name('stock-adjustments.approve');
 
         Route::patch('/stock-adjustments/{stockAdjustment}/reject', [
             StockAdjustmentController::class,
-            'reject'
+            'reject',
         ])->name('stock-adjustments.reject');
 
         // Activity Logs
         Route::get('/activity-logs', [ActivityLogController::class, 'index'])
             ->name('activity-logs.index');
+
+        // User Management - Admin only
+        Route::resource('users', UserController::class)
+            ->except(['show', 'destroy']);
     });
 
     // Logout - All authenticated users

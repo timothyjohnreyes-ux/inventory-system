@@ -217,7 +217,7 @@ if (categoryFiltersForm) {
     });
 }
 
-const setupLiveFilters = ({ formId, searchName, resultBodyId, paginationId, resultCountId, filterNames = [] }) => {
+const setupLiveFilters = ({ formId, searchName, resultBodyId, paginationId, resultCountId, additionalResultCountIds = [], filterNames = [] }) => {
     const form = document.getElementById(formId);
 
     if (!form) {
@@ -228,6 +228,7 @@ const setupLiveFilters = ({ formId, searchName, resultBodyId, paginationId, resu
     const filterControls = filterNames
         .map((name) => form.querySelector(`[name="${name}"]`))
         .filter(Boolean);
+    const resultCountIds = [resultCountId, ...additionalResultCountIds].filter(Boolean);
     const startDateInput = form.querySelector('[name="start_date"]');
     const endDateInput = form.querySelector('[name="end_date"]');
     const maxAllowedDate = startDateInput?.max || endDateInput?.max || '';
@@ -263,7 +264,7 @@ const setupLiveFilters = ({ formId, searchName, resultBodyId, paginationId, resu
 
             const page = new DOMParser().parseFromString(await response.text(), 'text/html');
 
-            [resultBodyId, paginationId, resultCountId].forEach((id) => {
+            [resultBodyId, paginationId, ...resultCountIds].forEach((id) => {
                 const currentElement = document.getElementById(id);
                 const updatedElement = page.getElementById(id);
 
@@ -341,7 +342,7 @@ setupLiveFilters({
     resultBodyId: 'stock-results-body',
     paginationId: 'stock-pagination',
     resultCountId: 'stock-result-count',
-    filterNames: ['type', 'start_date', 'end_date'],
+    filterNames: ['type', 'user_id', 'start_date', 'end_date'],
 });
 
 setupLiveFilters({
@@ -350,7 +351,17 @@ setupLiveFilters({
     resultBodyId: 'activity-results-body',
     paginationId: 'activity-pagination',
     resultCountId: 'activity-result-count',
-    filterNames: ['module', 'start_date', 'end_date'],
+    filterNames: ['module', 'user_name', 'start_date', 'end_date'],
+});
+
+setupLiveFilters({
+    formId: 'user-filters-form',
+    searchName: 'search',
+    resultBodyId: 'users-results-body',
+    paginationId: 'users-pagination',
+    resultCountId: 'user-result-count',
+    additionalResultCountIds: ['users-total-count'],
+    filterNames: ['role', 'status'],
 });
 
 setupLiveFilters({
@@ -561,3 +572,284 @@ if (adjustmentReason) {
     updateAdjustmentFields();
 }
 
+
+document.querySelectorAll('[data-password-toggle]').forEach((toggle) => {
+    toggle.addEventListener('click', () => {
+        const password = document.getElementById(toggle.dataset.passwordTarget);
+
+        if (!password) return;
+
+        const shouldShowPassword = password.type === 'password';
+        password.type = shouldShowPassword ? 'text' : 'password';
+        toggle.setAttribute('aria-label', shouldShowPassword ? 'Hide password' : 'Show password');
+        toggle.setAttribute('title', shouldShowPassword ? 'Hide password' : 'Show password');
+        toggle.querySelector('[data-eye-show]')?.classList.toggle('hidden', shouldShowPassword);
+        toggle.querySelector('[data-eye-hide]')?.classList.toggle('hidden', !shouldShowPassword);
+    });
+});
+
+const addUserForm = document.getElementById('add-user-form');
+
+if (addUserForm) {
+    const nameInput = addUserForm.querySelector('[name="name"]');
+    const emailInput = addUserForm.querySelector('[name="email"]');
+    const passwordInput = addUserForm.querySelector('[name="password"]');
+    const confirmationInput = addUserForm.querySelector('[name="password_confirmation"]');
+    const roleInput = addUserForm.querySelector('[name="role"]');
+    const statusInput = addUserForm.querySelector('[name="is_active"]');
+    const strengthMeter = document.getElementById('password-strength-meter');
+    const strengthMeterTrack = strengthMeter?.parentElement;
+    const strengthLabel = document.getElementById('password-strength-label');
+    let hasAttemptedSubmit = false;
+
+    const setFieldError = (fieldName, message) => {
+        const field = addUserForm.querySelector(`[name="${fieldName}"]`);
+        const error = addUserForm.querySelector(`[data-user-error="${fieldName}"]`);
+
+        if (field) {
+            field.classList.toggle('border-rose-400', Boolean(message));
+            field.classList.toggle('focus:border-rose-500', Boolean(message));
+            field.classList.toggle('focus:ring-rose-100', Boolean(message));
+
+            if (message) {
+                field.setAttribute('aria-invalid', 'true');
+            } else {
+                field.removeAttribute('aria-invalid');
+            }
+        }
+
+        if (!error) return;
+
+        error.textContent = message;
+        error.classList.toggle('hidden', !message);
+    };
+
+    const getPasswordRules = () => {
+        const password = passwordInput.value;
+
+        return {
+            length: password.length >= 8,
+            lowercase: /[a-z]/.test(password),
+            uppercase: /[A-Z]/.test(password),
+            number: /[0-9]/.test(password),
+            symbol: /[^A-Za-z0-9]/.test(password),
+        };
+    };
+
+    const updatePasswordFeedback = () => {
+        const rules = getPasswordRules();
+        const passedRules = Object.values(rules).filter(Boolean).length;
+        const password = passwordInput.value;
+        const rows = addUserForm.querySelectorAll('[data-password-rule]');
+        const progressColor = passedRules === 5
+            ? 'bg-emerald-500'
+            : passedRules >= 3
+                ? 'bg-amber-500'
+                : passedRules > 0
+                    ? 'bg-rose-500'
+                    : 'bg-slate-400';
+
+        rows.forEach((row) => {
+            const isMet = rules[row.dataset.passwordRule];
+            const icon = row.querySelector('[data-rule-icon]');
+
+            row.classList.toggle('text-emerald-700', isMet);
+            row.classList.toggle('text-slate-500', !isMet);
+            icon.textContent = isMet ? '✓' : '•';
+            icon.classList.toggle('bg-emerald-100', isMet);
+            icon.classList.toggle('text-emerald-700', isMet);
+            icon.classList.toggle('bg-slate-200', !isMet);
+            icon.classList.toggle('text-slate-500', !isMet);
+        });
+
+        if (strengthMeter) {
+            strengthMeter.style.width = `${(passedRules / 5) * 100}%`;
+            strengthMeter.classList.remove('bg-rose-500', 'bg-amber-500', 'bg-emerald-500', 'bg-slate-400');
+            strengthMeter.classList.add(progressColor);
+        }
+
+        strengthMeterTrack?.setAttribute('aria-valuenow', String(passedRules));
+        strengthLabel.textContent = !password
+            ? 'Enter a password'
+            : passedRules === 5
+                ? 'Strong password'
+                : passedRules >= 3
+                    ? 'Almost there'
+                    : 'Needs improvement';
+        strengthLabel.classList.toggle('text-emerald-700', passedRules === 5);
+        strengthLabel.classList.toggle('text-amber-700', passedRules >= 3 && passedRules < 5);
+        strengthLabel.classList.toggle('text-rose-700', passedRules > 0 && passedRules < 3);
+        strengthLabel.classList.toggle('text-slate-500', passedRules === 0);
+
+        if (password && passedRules < 5) {
+            setFieldError('password', 'Meet all the password requirements above.');
+        } else if (passedRules === 5) {
+            setFieldError('password', '');
+        } else if (hasAttemptedSubmit) {
+            setFieldError('password', 'Enter a password.');
+        }
+
+        if (confirmationInput.value) {
+            setFieldError(
+                'password_confirmation',
+                confirmationInput.value === password ? '' : 'Passwords do not match yet.',
+            );
+        } else if (hasAttemptedSubmit) {
+            setFieldError('password_confirmation', 'Please confirm the password.');
+        }
+
+        return passedRules === 5;
+    };
+
+    const validateField = (fieldName) => {
+        switch (fieldName) {
+            case 'name':
+                setFieldError('name', nameInput.value.trim() ? '' : 'Enter the user’s full name.');
+                return Boolean(nameInput.value.trim());
+            case 'email': {
+                const email = emailInput.value.trim();
+                const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 255;
+                setFieldError('email', isValid ? '' : 'Enter a valid email address.');
+                return isValid;
+            }
+            case 'password':
+                return updatePasswordFeedback();
+            case 'password_confirmation': {
+                const isMatching = confirmationInput.value.length > 0 && confirmationInput.value === passwordInput.value;
+                setFieldError('password_confirmation', isMatching ? '' : 'Passwords do not match yet.');
+                return isMatching;
+            }
+            case 'role': {
+                const isValid = ['admin', 'staff', 'viewer'].includes(roleInput.value);
+                setFieldError('role', isValid ? '' : 'Choose a valid account role.');
+                return isValid;
+            }
+            case 'is_active': {
+                const isValid = ['0', '1'].includes(statusInput.value);
+                setFieldError('is_active', isValid ? '' : 'Choose an account status.');
+                return isValid;
+            }
+            default:
+                return true;
+        }
+    };
+
+    addUserForm.querySelectorAll('[data-user-error]').forEach((error) => {
+        if (!error.classList.contains('hidden')) {
+            setFieldError(error.dataset.userError, error.textContent.trim());
+        }
+    });
+
+    [nameInput, emailInput].forEach((field) => {
+        field.addEventListener('blur', () => validateField(field.name));
+        field.addEventListener('input', () => {
+            const error = addUserForm.querySelector(`[data-user-error="${field.name}"]`);
+
+            if (hasAttemptedSubmit || field.getAttribute('aria-invalid') === 'true' || !error?.classList.contains('hidden')) {
+                validateField(field.name);
+            }
+        });
+    });
+
+    passwordInput.addEventListener('input', updatePasswordFeedback);
+    passwordInput.addEventListener('blur', () => {
+        if (passwordInput.value || hasAttemptedSubmit) {
+            updatePasswordFeedback();
+        }
+    });
+    confirmationInput.addEventListener('input', () => validateField('password_confirmation'));
+    roleInput.addEventListener('change', () => validateField('role'));
+    statusInput.addEventListener('change', () => validateField('is_active'));
+
+    addUserForm.addEventListener('submit', (event) => {
+        hasAttemptedSubmit = true;
+        const fields = ['name', 'email', 'password', 'password_confirmation', 'role', 'is_active'];
+        const invalidFields = fields.filter((fieldName) => !validateField(fieldName));
+
+        if (invalidFields.length > 0) {
+            event.preventDefault();
+            addUserForm.querySelector(`[name="${invalidFields[0]}"]`)?.focus();
+        }
+    });
+
+    updatePasswordFeedback();
+}
+const editUserForm = document.getElementById('edit-user-form');
+
+if (editUserForm) {
+    const setEditFieldError = (fieldName, message) => {
+        const field = editUserForm.querySelector(`[name="${fieldName}"]`);
+        const error = editUserForm.querySelector(`[data-edit-user-error="${fieldName}"]`);
+
+        if (field) {
+            field.classList.toggle('border-rose-400', Boolean(message));
+            field.classList.toggle('focus:border-rose-500', Boolean(message));
+            field.classList.toggle('focus:ring-rose-100', Boolean(message));
+            field.toggleAttribute('aria-invalid', Boolean(message));
+        }
+
+        if (!error) return;
+
+        error.textContent = message;
+        error.classList.toggle('hidden', !message);
+    };
+
+    const validateEditPassword = () => {
+        const password = editUserForm.querySelector('[name="password"]').value;
+        const confirmation = editUserForm.querySelector('[name="password_confirmation"]').value;
+        const passwordRulesPass = !password || (
+            password.length >= 8 &&
+            /[a-z]/.test(password) &&
+            /[A-Z]/.test(password) &&
+            /[0-9]/.test(password) &&
+            /[^A-Za-z0-9]/.test(password)
+        );
+        const confirmationPass = !password && !confirmation
+            ? true
+            : Boolean(password && confirmation && password === confirmation);
+
+        setEditFieldError(
+            'password',
+            passwordRulesPass ? '' : 'Use 8+ characters with uppercase, lowercase, a number, and a symbol.',
+        );
+        setEditFieldError(
+            'password_confirmation',
+            confirmationPass ? '' : 'Enter the same new password in both fields.',
+        );
+
+        return passwordRulesPass && confirmationPass;
+    };
+
+    editUserForm.querySelectorAll('[data-edit-user-error]').forEach((error) => {
+        if (!error.classList.contains('hidden')) {
+            setEditFieldError(error.dataset.editUserError, error.textContent.trim());
+        }
+    });
+
+    editUserForm.querySelector('[name="password"]')?.addEventListener('input', validateEditPassword);
+    editUserForm.querySelector('[name="password_confirmation"]')?.addEventListener('input', validateEditPassword);
+
+    editUserForm.addEventListener('submit', (event) => {
+        const name = editUserForm.querySelector('[name="name"]');
+        const email = editUserForm.querySelector('[name="email"]');
+        const role = editUserForm.querySelector('[name="role"]');
+        const status = editUserForm.querySelector('[name="is_active"]');
+        const emailIsValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()) && email.value.length <= 255;
+
+        setEditFieldError('name', name.value.trim() ? '' : 'Enter the user’s full name.');
+        setEditFieldError('email', emailIsValid ? '' : 'Enter a valid email address.');
+        setEditFieldError('role', ['admin', 'staff', 'viewer'].includes(role.value) ? '' : 'Choose a valid account role.');
+        setEditFieldError('is_active', ['0', '1'].includes(status.value) ? '' : 'Choose an account status.');
+
+        const valid = Boolean(name.value.trim()) &&
+            emailIsValid &&
+            ['admin', 'staff', 'viewer'].includes(role.value) &&
+            ['0', '1'].includes(status.value) &&
+            validateEditPassword();
+
+        if (!valid) {
+            event.preventDefault();
+            editUserForm.querySelector('[aria-invalid="true"]')?.focus();
+        }
+    });
+}
