@@ -163,7 +163,7 @@ if (categoryFiltersForm) {
 
             const page = new DOMParser().parseFromString(await response.text(), 'text/html');
 
-            ['category-results-body', 'category-pagination', 'category-result-count'].forEach((id) => {
+            ['category-results-body', 'category-pagination', 'category-result-count', 'active-category-filters'].forEach((id) => {
                 const currentElement = document.getElementById(id);
                 const updatedElement = page.getElementById(id);
 
@@ -342,6 +342,7 @@ setupLiveFilters({
     resultBodyId: 'stock-results-body',
     paginationId: 'stock-pagination',
     resultCountId: 'stock-result-count',
+    additionalResultCountIds: ['active-stock-filters'],
     filterNames: ['type', 'user_id', 'start_date', 'end_date'],
 });
 
@@ -351,6 +352,7 @@ setupLiveFilters({
     resultBodyId: 'activity-results-body',
     paginationId: 'activity-pagination',
     resultCountId: 'activity-result-count',
+    additionalResultCountIds: ['active-activity-filters'],
     filterNames: ['module', 'user_name', 'start_date', 'end_date'],
 });
 
@@ -360,7 +362,7 @@ setupLiveFilters({
     resultBodyId: 'users-results-body',
     paginationId: 'users-pagination',
     resultCountId: 'user-result-count',
-    additionalResultCountIds: ['users-total-count'],
+    additionalResultCountIds: ['users-total-count', 'active-user-filters'],
     filterNames: ['role', 'status'],
 });
 
@@ -370,6 +372,7 @@ setupLiveFilters({
     resultBodyId: 'stock-adjustment-results-body',
     paginationId: 'stock-adjustment-pagination',
     resultCountId: 'stock-adjustment-result-count',
+    additionalResultCountIds: ['active-stock-adjustment-filters'],
     filterNames: ['reason', 'start_date', 'end_date'],
 });
 
@@ -581,6 +584,7 @@ document.querySelectorAll('[data-password-toggle]').forEach((toggle) => {
 
         const shouldShowPassword = password.type === 'password';
         password.type = shouldShowPassword ? 'text' : 'password';
+        toggle.setAttribute('aria-pressed', String(shouldShowPassword));
         toggle.setAttribute('aria-label', shouldShowPassword ? 'Hide password' : 'Show password');
         toggle.setAttribute('title', shouldShowPassword ? 'Hide password' : 'Show password');
         toggle.querySelector('[data-eye-show]')?.classList.toggle('hidden', shouldShowPassword);

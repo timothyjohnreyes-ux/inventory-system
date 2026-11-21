@@ -44,6 +44,26 @@
     </form>
 </section>
 
+<div id="active-category-filters">
+    @if (filled($search) || $sort !== 'newest')
+    <div class="mb-4 flex flex-wrap items-center gap-2" aria-label="Active filters">
+        <span class="text-sm font-medium text-slate-500">Active filters:</span>
+        @if (filled($search))
+        <a href="{{ route('categories.index', array_filter(['sort' => $sort !== 'newest' ? $sort : null])) }}" class="inline-flex items-center gap-2 rounded-full bg-sky-50 px-3 py-1.5 text-sm font-medium text-sky-800 ring-1 ring-inset ring-sky-200 hover:bg-sky-100">
+            Search: {{ $search }} <span aria-hidden="true" class="text-sky-600">&times;</span>
+        </a>
+        @endif
+        @if ($sort !== 'newest')
+        @php($sortLabels = ['oldest' => 'Oldest first', 'name_asc' => 'Name: A-Z', 'name_desc' => 'Name: Z-A'])
+        <a href="{{ route('categories.index', array_filter(['search' => $search])) }}" class="inline-flex items-center gap-2 rounded-full bg-violet-50 px-3 py-1.5 text-sm font-medium text-violet-800 ring-1 ring-inset ring-violet-200 hover:bg-violet-100">
+            Sort: {{ $sortLabels[$sort] ?? $sort }} <span aria-hidden="true" class="text-violet-600">&times;</span>
+        </a>
+        @endif
+        <a href="{{ route('categories.index') }}" class="px-2 py-1.5 text-sm font-semibold text-slate-600 underline decoration-slate-300 underline-offset-4 hover:text-slate-900">Clear all</a>
+    </div>
+    @endif
+</div>
+
 <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
     <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
         <div>

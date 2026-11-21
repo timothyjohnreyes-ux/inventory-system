@@ -5,6 +5,7 @@ use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\PasswordResetOtpController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\StockAdjustmentController;
 use App\Http\Controllers\StockTransactionController;
@@ -16,13 +17,44 @@ Route::get('/', function () {
 });
 
 Route::middleware('guest')->group(function () {
+
+    Route::get('/forgot-password', function () {
+        return view('auth.forgot-password');
+    })->name('password.request');
+
+    Route::post('/forgot-password', [
+        PasswordResetOtpController::class,
+        'sendOtp',
+    ])->middleware('throttle:3,1')->name('password.email');
+
+    Route::get('/verify-otp', [
+        PasswordResetOtpController::class,
+        'showVerifyForm',
+    ])->name('password.otp.form');
+
+
+    Route::post('/verify-otp', [
+        PasswordResetOtpController::class,
+        'verifyOtp',
+    ])->middleware('throttle:5,1')->name('password.otp.verify');
+
+
+    Route::get('/reset-password', [
+        PasswordResetOtpController::class,
+        'showResetForm',
+    ])->name('password.reset.form');
+
+    Route::post('/reset-password', [
+        PasswordResetOtpController::class,
+        'resetPassword',
+    ])->middleware('throttle:5,1')->name('password.update');
+
     Route::post('/login', [AuthController::class, 'login'])
         ->name('login.submit');
 
     Route::get('/login', [AuthController::class, 'showLogin'])
         ->name('login');
 });
-
 Route::middleware('auth')->group(function () {
 
     // Dashboard - All authenticated users

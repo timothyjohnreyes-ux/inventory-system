@@ -61,6 +61,41 @@
     </form>
 </section>
 
+<div id="active-stock-filters">
+    @if (filled($search) || filled($type) || filled($userIdFilter) || filled($startDate) || filled($endDate))
+    <div class="mb-4 flex flex-wrap items-center gap-2" aria-label="Active filters">
+        <span class="text-sm font-medium text-slate-500">Active filters:</span>
+        @if (filled($search))
+        <a href="{{ route('stock-transactions.index', array_filter(['type' => $type, 'user_id' => $userIdFilter, 'start_date' => $startDate, 'end_date' => $endDate])) }}" class="inline-flex items-center gap-2 rounded-full bg-sky-50 px-3 py-1.5 text-sm font-medium text-sky-800 ring-1 ring-inset ring-sky-200 hover:bg-sky-100">
+            Search: {{ $search }} <span aria-hidden="true" class="text-sky-600">&times;</span>
+        </a>
+        @endif
+        @if (filled($type))
+        <a href="{{ route('stock-transactions.index', array_filter(['search' => $search, 'user_id' => $userIdFilter, 'start_date' => $startDate, 'end_date' => $endDate])) }}" class="inline-flex items-center gap-2 rounded-full bg-violet-50 px-3 py-1.5 text-sm font-medium text-violet-800 ring-1 ring-inset ring-violet-200 hover:bg-violet-100">
+            Movement: {{ $type === 'in' ? 'Stock in' : 'Stock out' }} <span aria-hidden="true" class="text-violet-600">&times;</span>
+        </a>
+        @endif
+        @if (filled($userIdFilter))
+        @php($activeTransactionUser = $users->firstWhere('id', (int) $userIdFilter))
+        <a href="{{ route('stock-transactions.index', array_filter(['search' => $search, 'type' => $type, 'start_date' => $startDate, 'end_date' => $endDate])) }}" class="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-sm font-medium text-emerald-800 ring-1 ring-inset ring-emerald-200 hover:bg-emerald-100">
+            User: {{ $userIdFilter === 'unassigned' ? 'Unassigned / legacy' : ($activeTransactionUser->name ?? 'Unknown') }} <span aria-hidden="true" class="text-emerald-600">&times;</span>
+        </a>
+        @endif
+        @if (filled($startDate))
+        <a href="{{ route('stock-transactions.index', array_filter(['search' => $search, 'type' => $type, 'user_id' => $userIdFilter, 'end_date' => $endDate])) }}" class="inline-flex items-center gap-2 rounded-full bg-amber-50 px-3 py-1.5 text-sm font-medium text-amber-800 ring-1 ring-inset ring-amber-200 hover:bg-amber-100">
+            From: {{ $startDate }} <span aria-hidden="true" class="text-amber-600">&times;</span>
+        </a>
+        @endif
+        @if (filled($endDate))
+        <a href="{{ route('stock-transactions.index', array_filter(['search' => $search, 'type' => $type, 'user_id' => $userIdFilter, 'start_date' => $startDate])) }}" class="inline-flex items-center gap-2 rounded-full bg-amber-50 px-3 py-1.5 text-sm font-medium text-amber-800 ring-1 ring-inset ring-amber-200 hover:bg-amber-100">
+            To: {{ $endDate }} <span aria-hidden="true" class="text-amber-600">&times;</span>
+        </a>
+        @endif
+        <a href="{{ route('stock-transactions.index') }}" class="px-2 py-1.5 text-sm font-semibold text-slate-600 underline decoration-slate-300 underline-offset-4 hover:text-slate-900">Clear all</a>
+    </div>
+    @endif
+</div>
+
 <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" aria-labelledby="stock-history-heading">
     <div class="flex flex-col gap-3 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div>

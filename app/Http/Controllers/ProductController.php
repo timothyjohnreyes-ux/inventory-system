@@ -120,12 +120,13 @@ class ProductController extends Controller
         // Add the generated SKU to the validated data
         $validated['sku'] = $sku;
 
-        $product = DB::transaction(function () use ($validated) {
+        $product = DB::transaction(function () use ($request, $validated) {
             $product = Product::create($validated);
 
             if ($product->quantity > 0) {
                 StockTransaction::create([
                     'product_id' => $product->id,
+                    'user_id' => $request->user()->id,
                     'type' => 'in',
                     'quantity' => $product->quantity,
                     'remarks' => 'Initial stock',
@@ -138,7 +139,8 @@ class ProductController extends Controller
         ActivityLogger::log(
             'created',
             "Product: {$product->name} (SKU: {$product->sku}) was created.",
-            'Product'
+            'Product',
+            $request->user()->name
         );
 
         return redirect()->route('products.index')->with('success', 'Product added successfully!');
@@ -195,7 +197,8 @@ class ProductController extends Controller
         ActivityLogger::log(
             'updated',
             "Product: {$product->name} (SKU: {$product->sku}) was updated.",
-            'Product'
+            'Product',
+            $request->user()->name
         );
 
         return redirect()
@@ -203,7 +206,7 @@ class ProductController extends Controller
             ->with('success', 'Product updated successfully!');
     }
 
-    public function toggleStatus(string $id)
+    public function toggleStatus(Request $request, string $id)
     {
         $product = Product::findOrFail($id);
 
@@ -215,7 +218,8 @@ class ProductController extends Controller
         ActivityLogger::log(
             $status,
             "Product: {$product->name} (SKU: {$product->sku}) was {$status}.",
-            'Product'
+            'Product',
+            $request->user()->name
         );
 
         return redirect()

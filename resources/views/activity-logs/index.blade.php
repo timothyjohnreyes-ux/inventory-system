@@ -62,6 +62,40 @@
     </form>
 </section>
 
+<div id="active-activity-filters">
+    @if (filled(request('search')) || filled(request('module')) || filled($userFilter) || filled($startDate) || filled($endDate))
+    <div class="mb-4 flex flex-wrap items-center gap-2" aria-label="Active filters">
+        <span class="text-sm font-medium text-slate-500">Active filters:</span>
+        @if (filled(request('search')))
+        <a href="{{ route('activity-logs.index', array_filter(['module' => request('module'), 'user_name' => $userFilter, 'start_date' => $startDate, 'end_date' => $endDate])) }}" class="inline-flex items-center gap-2 rounded-full bg-sky-50 px-3 py-1.5 text-sm font-medium text-sky-800 ring-1 ring-inset ring-sky-200 hover:bg-sky-100">
+            Search: {{ request('search') }} <span aria-hidden="true" class="text-sky-600">&times;</span>
+        </a>
+        @endif
+        @if (filled(request('module')))
+        <a href="{{ route('activity-logs.index', array_filter(['search' => request('search'), 'user_name' => $userFilter, 'start_date' => $startDate, 'end_date' => $endDate])) }}" class="inline-flex items-center gap-2 rounded-full bg-violet-50 px-3 py-1.5 text-sm font-medium text-violet-800 ring-1 ring-inset ring-violet-200 hover:bg-violet-100">
+            Module: {{ request('module') }} <span aria-hidden="true" class="text-violet-600">&times;</span>
+        </a>
+        @endif
+        @if (filled($userFilter))
+        <a href="{{ route('activity-logs.index', array_filter(['search' => request('search'), 'module' => request('module'), 'start_date' => $startDate, 'end_date' => $endDate])) }}" class="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-sm font-medium text-emerald-800 ring-1 ring-inset ring-emerald-200 hover:bg-emerald-100">
+            User: {{ $userFilter === 'unassigned' ? 'System / Unknown' : $userFilter }} <span aria-hidden="true" class="text-emerald-600">&times;</span>
+        </a>
+        @endif
+        @if (filled($startDate))
+        <a href="{{ route('activity-logs.index', array_filter(['search' => request('search'), 'module' => request('module'), 'user_name' => $userFilter, 'end_date' => $endDate])) }}" class="inline-flex items-center gap-2 rounded-full bg-amber-50 px-3 py-1.5 text-sm font-medium text-amber-800 ring-1 ring-inset ring-amber-200 hover:bg-amber-100">
+            From: {{ $startDate }} <span aria-hidden="true" class="text-amber-600">&times;</span>
+        </a>
+        @endif
+        @if (filled($endDate))
+        <a href="{{ route('activity-logs.index', array_filter(['search' => request('search'), 'module' => request('module'), 'user_name' => $userFilter, 'start_date' => $startDate])) }}" class="inline-flex items-center gap-2 rounded-full bg-amber-50 px-3 py-1.5 text-sm font-medium text-amber-800 ring-1 ring-inset ring-amber-200 hover:bg-amber-100">
+            To: {{ $endDate }} <span aria-hidden="true" class="text-amber-600">&times;</span>
+        </a>
+        @endif
+        <a href="{{ route('activity-logs.index') }}" class="px-2 py-1.5 text-sm font-semibold text-slate-600 underline decoration-slate-300 underline-offset-4 hover:text-slate-900">Clear all</a>
+    </div>
+    @endif
+</div>
+
 <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" aria-labelledby="activity-log-heading">
     <div class="flex flex-col gap-3 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div>
@@ -79,7 +113,7 @@
             <colgroup>
                 <col class="w-16">
                 <col class="w-40">
-                <col class="w-32">
+                <col class="w-44">
                 <col>
                 <col class="w-32">
                 <col class="w-40">
@@ -100,7 +134,19 @@
                         <td class="whitespace-nowrap px-4 py-3.5 font-mono text-xs font-semibold text-slate-500">#{{ $log->id }}</td>
                         <td class="max-w-40 truncate px-4 py-3.5 font-medium text-slate-700" title="{{ $log->user_name ?? 'System / Unknown' }}">{{ $log->user_name ?? 'System / Unknown' }}</td>
                         <td class="px-4 py-3.5">
-                            <span class="inline-flex rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold capitalize text-sky-700 ring-1 ring-inset ring-sky-200">{{ $log->action }}</span>
+                            @php
+                                $actionKey = strtolower($log->action);
+                                [$actionStyle, $actionDot, $actionLabel] = match ($actionKey) {
+                                    'logout', 'deleted', 'deactivated', 'stock_out', 'stock adjustment rejected' => ['bg-rose-50 text-rose-700 ring-rose-200', 'bg-rose-500', \Illuminate\Support\Str::headline($log->action)],
+                                    'login', 'created', 'activated', 'stock_in', 'stock adjustment approved' => ['bg-emerald-50 text-emerald-700 ring-emerald-200', 'bg-emerald-500', \Illuminate\Support\Str::headline($log->action)],
+                                    'updated', 'stock adjustment request' => ['bg-amber-50 text-amber-700 ring-amber-200', 'bg-amber-500', \Illuminate\Support\Str::headline($log->action)],
+                                    default => ['bg-slate-50 text-slate-700 ring-slate-200', 'bg-slate-500', \Illuminate\Support\Str::headline($log->action)],
+                                };
+                            @endphp
+                            <span class="inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset {{ $actionStyle }}" title="{{ $actionLabel }}">
+                                <span class="h-1.5 w-1.5 shrink-0 rounded-full {{ $actionDot }}" aria-hidden="true"></span>
+                                <span class="truncate">{{ $actionLabel }}</span>
+                            </span>
                         </td>
                         <td class="max-w-md truncate px-4 py-3.5 text-slate-600" title="{{ $log->description }}">{{ $log->description }}</td>
                         <td class="px-4 py-3.5">

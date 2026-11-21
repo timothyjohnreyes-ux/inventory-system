@@ -74,7 +74,8 @@ class CategoryController extends Controller
         ActivityLogger::log(
             'created',
             "Category: {$category->name} was created.",
-            'Category'
+            'Category',
+            $request->user()->name
         );
 
         return redirect()->route('categories.index')->with('success', 'Category added successfully!');
@@ -136,7 +137,8 @@ class CategoryController extends Controller
         ActivityLogger::log(
             'updated',
             "Category: {$category->name} was updated.",
-            'Category'
+            'Category',
+            $request->user()->name
         );
 
         return redirect()
@@ -147,7 +149,7 @@ class CategoryController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Request $request, string $id)
     {
         $category = Category::findOrFail($id);
 
@@ -158,6 +160,13 @@ class CategoryController extends Controller
         }
 
         $category->delete();
+
+        ActivityLogger::log(
+            'deleted',
+            "Category: {$category->name} was deleted.",
+            'Category',
+            $request->user()->name
+        );
 
         return redirect()->route('categories.index')->with('success', 'Category deleted successfully!');
     }

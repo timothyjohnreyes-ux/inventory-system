@@ -130,19 +130,33 @@
             </select>
         </div>
 
-        <a href="{{ route('products.index', ['status' => $status, 'sort' => $sort]) }}" class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-center text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2">
+        <a href="{{ route('products.index', ['status' => $status]) }}" class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-center text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2">
             Clear
         </a>
     </form>
 </section>
 
 <div id="active-product-filters">
-    @if (filled($search) || filled($categoryId) || in_array($stockStatus, ['low_stock', 'out_of_stock'], true))
+    @if (filled($search) || filled($categoryId) || in_array($stockStatus, ['low_stock', 'out_of_stock'], true) || $sort !== 'newest')
     <div class="mb-4 flex flex-wrap items-center gap-2" aria-label="Active filters">
         <span class="text-sm font-medium text-slate-500">Active filters:</span>
         @if (filled($search))
         <a href="{{ route('products.index', array_filter(['category_id' => $categoryId, 'sort' => $sort, 'status' => $status, 'stock_status' => in_array($stockStatus, ['low_stock', 'out_of_stock'], true) ? $stockStatus : null])) }}" class="inline-flex items-center gap-2 rounded-full bg-sky-50 px-3 py-1.5 text-sm font-medium text-sky-800 ring-1 ring-inset ring-sky-200 hover:bg-sky-100">
             Search: {{ $search }} <span aria-hidden="true" class="text-sky-600">&times;</span>
+        </a>
+        @endif
+        @if ($sort !== 'newest')
+        @php($sortLabels = [
+            'oldest' => 'Oldest first',
+            'name_asc' => 'Name: A-Z',
+            'name_desc' => 'Name: Z-A',
+            'quantity_asc' => 'Quantity: Low to high',
+            'quantity_desc' => 'Quantity: High to low',
+            'price_asc' => 'Price: Low to high',
+            'price_desc' => 'Price: High to low',
+        ])
+        <a href="{{ route('products.index', array_filter(['search' => $search, 'category_id' => $categoryId, 'status' => $status, 'stock_status' => in_array($stockStatus, ['low_stock', 'out_of_stock'], true) ? $stockStatus : null])) }}" class="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1.5 text-sm font-medium text-slate-700 ring-1 ring-inset ring-slate-200 hover:bg-slate-200">
+            Sort: {{ $sortLabels[$sort] ?? $sort }} <span aria-hidden="true" class="text-slate-500">&times;</span>
         </a>
         @endif
         @if ($stockStatus === 'low_stock')
@@ -158,12 +172,12 @@
         @if (filled($categoryId))
         @php($activeCategory = $categories->firstWhere('id', $categoryId))
         @if ($activeCategory)
-        <a href="{{ route('products.index', array_filter(['search' => $search, 'sort' => $sort, 'status' => $status])) }}" class="inline-flex items-center gap-2 rounded-full bg-violet-50 px-3 py-1.5 text-sm font-medium text-violet-800 ring-1 ring-inset ring-violet-200 hover:bg-violet-100">
+        <a href="{{ route('products.index', array_filter(['search' => $search, 'sort' => $sort, 'status' => $status, 'stock_status' => in_array($stockStatus, ['low_stock', 'out_of_stock'], true) ? $stockStatus : null])) }}" class="inline-flex items-center gap-2 rounded-full bg-violet-50 px-3 py-1.5 text-sm font-medium text-violet-800 ring-1 ring-inset ring-violet-200 hover:bg-violet-100">
             Category: {{ $activeCategory->name }} <span aria-hidden="true" class="text-violet-600">&times;</span>
         </a>
         @endif
         @endif
-        <a href="{{ route('products.index', ['status' => $status, 'sort' => $sort]) }}" class="px-2 py-1.5 text-sm font-semibold text-slate-600 underline decoration-slate-300 underline-offset-4 hover:text-slate-900">Clear all</a>
+        <a href="{{ route('products.index', ['status' => $status]) }}" class="px-2 py-1.5 text-sm font-semibold text-slate-600 underline decoration-slate-300 underline-offset-4 hover:text-slate-900">Clear all</a>
     </div>
     @endif
 </div>

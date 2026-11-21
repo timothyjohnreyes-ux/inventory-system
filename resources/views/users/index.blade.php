@@ -30,13 +30,10 @@
             <h2 id="user-filters-heading" class="text-base font-semibold text-slate-900">Find users</h2>
             <p class="mt-1 text-sm text-slate-500">Search by name or email, then filter by role or account status.</p>
         </div>
-        <div class="flex items-center gap-2">
-            <span id="user-result-count" class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">{{ $users->total() }} {{ \Illuminate\Support\Str::plural('user', $users->total()) }}</span>
-            <a href="{{ route('users.index') }}" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400">Reset</a>
-        </div>
+        <span id="user-result-count" class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">{{ $users->total() }} {{ \Illuminate\Support\Str::plural('user', $users->total()) }}</span>
     </div>
 
-    <form id="user-filters-form" action="{{ route('users.index') }}" method="GET" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(12rem,0.45fr)_minmax(12rem,0.45fr)] sm:items-end">
+    <form id="user-filters-form" action="{{ route('users.index') }}" method="GET" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(12rem,0.45fr)_minmax(12rem,0.45fr)_auto] sm:items-end">
         <div>
             <label for="user-search" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Search</label>
             <input id="user-search" type="search" name="search" value="{{ $search }}" placeholder="Name or email address" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
@@ -58,8 +55,35 @@
                 <option value="inactive" @selected($status === 'inactive')>Inactive</option>
             </select>
         </div>
+        <div class="flex gap-2">
+            <a href="{{ route('users.index') }}" class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2">Clear</a>
+        </div>
     </form>
 </section>
+
+<div id="active-user-filters">
+    @if (filled($search) || filled($role) || filled($status))
+    <div class="mb-4 flex flex-wrap items-center gap-2" aria-label="Active filters">
+        <span class="text-sm font-medium text-slate-500">Active filters:</span>
+        @if (filled($search))
+        <a href="{{ route('users.index', array_filter(['role' => $role, 'status' => $status])) }}" class="inline-flex items-center gap-2 rounded-full bg-sky-50 px-3 py-1.5 text-sm font-medium text-sky-800 ring-1 ring-inset ring-sky-200 hover:bg-sky-100">
+            Search: {{ $search }} <span aria-hidden="true" class="text-sky-600">&times;</span>
+        </a>
+        @endif
+        @if (filled($role))
+        <a href="{{ route('users.index', array_filter(['search' => $search, 'status' => $status])) }}" class="inline-flex items-center gap-2 rounded-full bg-violet-50 px-3 py-1.5 text-sm font-medium capitalize text-violet-800 ring-1 ring-inset ring-violet-200 hover:bg-violet-100">
+            Role: {{ $role }} <span aria-hidden="true" class="text-violet-600">&times;</span>
+        </a>
+        @endif
+        @if (filled($status))
+        <a href="{{ route('users.index', array_filter(['search' => $search, 'role' => $role])) }}" class="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-sm font-medium capitalize text-emerald-800 ring-1 ring-inset ring-emerald-200 hover:bg-emerald-100">
+            Status: {{ $status }} <span aria-hidden="true" class="text-emerald-600">&times;</span>
+        </a>
+        @endif
+        <a href="{{ route('users.index') }}" class="px-2 py-1.5 text-sm font-semibold text-slate-600 underline decoration-slate-300 underline-offset-4 hover:text-slate-900">Clear all</a>
+    </div>
+    @endif
+</div>
 
 <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" aria-labelledby="users-list-heading">
     <div class="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
