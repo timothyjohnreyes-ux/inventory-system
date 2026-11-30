@@ -12,14 +12,18 @@ return new class extends Migration
      */
     public function up(): void
     {
-        $foreignKeys = DB::table('information_schema.KEY_COLUMN_USAGE')
-            ->where('TABLE_SCHEMA', DB::raw('DATABASE()'))
-            ->where('TABLE_NAME', 'stock_adjustments')
-            ->whereIn('CONSTRAINT_NAME', [
-                'stock_adjustments_created_by_foreign',
-                'stock_adjustments_reviewed_by_foreign',
-            ])
-            ->pluck('CONSTRAINT_NAME');
+        $foreignKeys = collect();
+
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
+            $foreignKeys = DB::table('information_schema.KEY_COLUMN_USAGE')
+                ->where('TABLE_SCHEMA', DB::raw('DATABASE()'))
+                ->where('TABLE_NAME', 'stock_adjustments')
+                ->whereIn('CONSTRAINT_NAME', [
+                    'stock_adjustments_created_by_foreign',
+                    'stock_adjustments_reviewed_by_foreign',
+                ])
+                ->pluck('CONSTRAINT_NAME');
+        }
 
         Schema::table('stock_adjustments', function (Blueprint $table) use ($foreignKeys) {
             if ($foreignKeys->contains('stock_adjustments_created_by_foreign')) {

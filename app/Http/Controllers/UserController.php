@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
@@ -184,6 +185,8 @@ class UserController extends Controller
             ]);
         }
 
+        $shouldInvalidateSessions = ! $validated['is_active'] || $validated['role'] !== $user->role;
+
         $user->name = $validated['name'];
         $user->email = $validated['email'];
         $user->role = $validated['role'];
@@ -195,6 +198,10 @@ class UserController extends Controller
         }
 
         $user->save();
+
+        if ($shouldInvalidateSessions && config('session.driver') === 'database') {
+            DB::table('sessions')->where('user_id', $user->id)->delete();
+        }
 
         ActivityLogger::log(
             'updated',

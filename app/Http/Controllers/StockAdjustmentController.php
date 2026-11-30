@@ -208,6 +208,12 @@ class StockAdjustmentController extends Controller
     {
         abort_unless($request->user()->isAdmin(), 403);
 
+        if ((int) $stockAdjustment->created_by === (int) $request->user()->id) {
+            throw ValidationException::withMessages([
+                'adjustment' => 'You cannot approve your own adjustment request.',
+            ]);
+        }
+
         $validated = $request->validate([
             'review_notes' => ['nullable', 'string', 'max:1000'],
         ]);

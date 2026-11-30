@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -21,14 +22,30 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
+        $limiterKey = strtolower($credentials['email']).'|'.$request->ip();
+
+        if (RateLimiter::tooManyAttempts($limiterKey, 5)) {
+            $seconds = RateLimiter::availableIn($limiterKey);
+            $wait = $seconds >= 60 ? ceil($seconds / 60).' minute'.(ceil($seconds / 60) === 1 ? '' : 's') : $seconds.' seconds';
+
+            throw ValidationException::withMessages([
+                'email' => "Too many login attempts. Please wait {$wait} before trying again.",
+            ]);
+        }
+
         if (! Auth::attempt([
-            ...$credentials,
+            'email' => $credentials['email'],
+            'password' => $credentials['password'],
             'is_active' => true,
         ])) {
+            RateLimiter::hit($limiterKey, 60);
+
             throw ValidationException::withMessages([
                 'email' => 'Invalid email or password, or your account is inactive.',
             ]);
         }
+
+        RateLimiter::clear($limiterKey);
 
         $user = Auth::user();
 

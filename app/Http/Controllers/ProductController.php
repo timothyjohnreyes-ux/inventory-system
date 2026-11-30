@@ -105,12 +105,12 @@ class ProductController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name' => 'required',
+            'name' => 'required|string|max:255',
             'category_id' => 'required|exists:categories,id',
             'quantity' => 'required|integer|min:0',
             'reorder_level' => 'required|integer|min:0',
             'price' => 'required|numeric|min:0|max:99999999.99|decimal:0,2',
-            'description' => 'nullable|string',
+            'description' => 'nullable|string|max:5000',
         ]);
 
         do {
@@ -177,11 +177,11 @@ class ProductController extends Controller
         $returnToDetails = $request->input('form_type') === 'edit_product_detail';
 
         $validated = $request->validate([
-            'name' => 'required',
+            'name' => 'required|string|max:255',
             'category_id' => 'required|exists:categories,id',
             'reorder_level' => 'required|integer|min:0',
             'price' => 'required|numeric|min:0|max:99999999.99|decimal:0,2',
-            'description' => 'nullable|string',
+            'description' => 'nullable|string|max:5000',
         ]);
 
         $product->fill($validated);

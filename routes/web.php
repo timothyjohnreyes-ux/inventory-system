@@ -10,6 +10,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\StockAdjustmentController;
 use App\Http\Controllers\StockTransactionController;
 use App\Http\Controllers\UserController;
+use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -32,12 +33,10 @@ Route::middleware('guest')->group(function () {
         'showVerifyForm',
     ])->name('password.otp.form');
 
-
     Route::post('/verify-otp', [
         PasswordResetOtpController::class,
         'verifyOtp',
     ])->middleware('throttle:5,1')->name('password.otp.verify');
-
 
     Route::get('/reset-password', [
         PasswordResetOtpController::class,
@@ -55,41 +54,7 @@ Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])
         ->name('login');
 });
-Route::middleware('auth')->group(function () {
-
-    // Dashboard - All authenticated users
-    Route::get('/dashboard', [DashboardController::class, 'index'])
-        ->name('dashboard');
-
-    // Product and Category viewing - All roles
-    Route::middleware('role:admin,staff,viewer')->group(function () {
-
-        Route::resource('products', ProductController::class)
-            ->only(['index', 'show']);
-
-        Route::resource('categories', CategoryController::class)
-            ->only(['index', 'show']);
-
-        // Stock transaction history
-        Route::get('/stock-transactions', [StockTransactionController::class, 'index'])
-            ->name('stock-transactions.index');
-
-        // Stock adjustment history
-        Route::get('/stock-adjustments', [StockAdjustmentController::class, 'index'])
-            ->name('stock-adjustments.index');
-    });
-
-    // Inventory operations - Admin and Staff
-    Route::middleware('role:admin,staff')->group(function () {
-
-        // Stock In / Stock Out
-        Route::post('/stock-transactions', [StockTransactionController::class, 'store'])
-            ->name('stock-transactions.store');
-
-        // Submit stock adjustment
-        Route::post('/stock-adjustments', [StockAdjustmentController::class, 'store'])
-            ->name('stock-adjustments.store');
-    });
+Route::middleware(['auth', EnsureUserIsActive::class])->group(function () {
 
     // Admin only
     Route::middleware('role:admin')->group(function () {
@@ -123,6 +88,40 @@ Route::middleware('auth')->group(function () {
         // User Management - Admin only
         Route::resource('users', UserController::class)
             ->except(['show', 'destroy']);
+    });
+
+    // Dashboard - All authenticated users
+    Route::get('/dashboard', [DashboardController::class, 'index'])
+        ->name('dashboard');
+
+    // Product and Category viewing - All roles
+    Route::middleware('role:admin,staff,viewer')->group(function () {
+
+        Route::resource('products', ProductController::class)
+            ->only(['index', 'show']);
+
+        Route::resource('categories', CategoryController::class)
+            ->only(['index', 'show']);
+
+        // Stock transaction history
+        Route::get('/stock-transactions', [StockTransactionController::class, 'index'])
+            ->name('stock-transactions.index');
+
+        // Stock adjustment history
+        Route::get('/stock-adjustments', [StockAdjustmentController::class, 'index'])
+            ->name('stock-adjustments.index');
+    });
+
+    // Inventory operations - Admin and Staff
+    Route::middleware('role:admin,staff')->group(function () {
+
+        // Stock In / Stock Out
+        Route::post('/stock-transactions', [StockTransactionController::class, 'store'])
+            ->name('stock-transactions.store');
+
+        // Submit stock adjustment
+        Route::post('/stock-adjustments', [StockAdjustmentController::class, 'store'])
+            ->name('stock-adjustments.store');
     });
 
     // Logout - All authenticated users

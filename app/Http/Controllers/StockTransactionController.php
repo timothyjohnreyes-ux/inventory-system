@@ -26,7 +26,7 @@ class StockTransactionController extends Controller
         ]);
 
         // Step 2: Process the stock movement safely
-        $product = DB::transaction(function () use ($request, $validated) {
+        DB::transaction(function () use ($request, $validated) {
             $product = Product::whereKey($validated['product_id'])
                 ->lockForUpdate()
                 ->firstOrFail();
@@ -65,23 +65,20 @@ class StockTransactionController extends Controller
                 'remarks' => $validated['remarks'] ?? null,
             ]);
 
-            return $product;
+            $action = $validated['type'] === 'in' ? 'stock_in' : 'stock_out';
+            $label = $validated['type'] === 'in' ? 'Stock In' : 'Stock Out';
+            $remarks = ! empty($validated['remarks'])
+                ? " Remarks: {$validated['remarks']}"
+                : '';
+
+            ActivityLogger::log(
+                $action,
+                "{$label}: {$validated['quantity']} units of product {$product->name} (SKU: {$product->sku}).{$remarks}",
+                'Stock',
+                $request->user()->name
+            );
+
         });
-
-        $action = $validated['type'] === 'in' ? 'stock_in' : 'stock_out';
-
-        $label = $validated['type'] === 'in' ? 'Stock In' : 'Stock Out';
-
-        $remarks = ! empty($validated['remarks'])
-            ? " Remarks: {$validated['remarks']}"
-            : '';
-
-        ActivityLogger::log(
-            $action,
-            "{$label}: {$validated['quantity']} units of product {$product->name} (SKU: {$product->sku}).{$remarks}",
-            'Stock',
-            $request->user()->name
-        );
 
         // Step 5: Return a success message
         return redirect()
