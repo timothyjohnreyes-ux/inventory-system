@@ -4,8 +4,8 @@
 <div class="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
     <div>
         <p class="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-sky-600">Inventory activity</p>
-        <h1 class="text-3xl font-bold tracking-tight text-slate-950">Stock Adjustments</h1>
-        <p class="mt-2 text-sm text-slate-500">Review manual changes made to recorded stock quantities.</p>
+        <h1 class="text-3xl font-bold tracking-tight text-slate-950">Inventory Adjustments</h1>
+        <p class="mt-2 text-sm text-slate-500">Review requested changes to remaining inventory quantities.</p>
     </div>
     <div class="inline-flex items-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm sm:self-auto">
         <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-50 text-sky-700">
@@ -21,7 +21,7 @@
     <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
         <div>
             <h2 id="stock-adjustment-filters-heading" class="text-base font-semibold text-slate-900">Find adjustments</h2>
-            <p class="mt-1 text-sm text-slate-500">Search by product, SKU, or remarks, then filter by reason and date range.</p>
+            <p class="mt-1 text-sm text-slate-500">Search by supply, SKU, or remarks, then filter by reason and date range.</p>
         </div>
         <span id="stock-adjustment-result-count" class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">{{ $adjustments->total() }} {{ \Illuminate\Support\Str::plural('result', $adjustments->total()) }}</span>
     </div>
@@ -29,7 +29,7 @@
     <form id="stock-adjustment-filters-form" action="{{ route('stock-adjustments.index') }}" method="GET" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(12rem,0.4fr)_minmax(10rem,0.35fr)_minmax(10rem,0.35fr)_auto] sm:items-end">
         <div>
             <label for="stock-adjustment-search" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Search</label>
-            <input id="stock-adjustment-search" type="search" name="search" value="{{ $search }}" placeholder="Product, SKU, or remarks" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
+            <input id="stock-adjustment-search" type="search" name="search" value="{{ $search }}" placeholder="Supply, SKU, or remarks" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
         </div>
         <div>
             <label for="stock-adjustment-reason" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Reason</label>
@@ -96,7 +96,7 @@
         <table class="min-w-[900px] w-full divide-y divide-slate-200 text-left text-sm">
             <thead class="bg-slate-50/80 text-[11px] uppercase tracking-[0.12em] text-slate-500">
                 <tr>
-                    <th scope="col" class="px-4 py-3.5 font-semibold">Product</th>
+                    <th scope="col" class="px-4 py-3.5 font-semibold">Supply</th>
                     <th scope="col" class="px-4 py-3.5 font-semibold">SKU</th>
                     <th scope="col" class="px-4 py-3.5 text-right font-semibold">Previous</th>
                     <th scope="col" class="px-4 py-3.5 text-right font-semibold">New</th>
@@ -115,7 +115,7 @@
                 @forelse ($adjustments as $adjustment)
                 @php($difference = $adjustment->new_quantity - $adjustment->old_quantity)
                 <tr class="transition-colors hover:bg-sky-50/50">
-                    <td class="max-w-56 truncate px-4 py-3.5 font-semibold text-slate-900" title="{{ $adjustment->product?->name ?? 'Product unavailable' }}">{{ $adjustment->product?->name ?? 'Product unavailable' }}</td>
+                    <td class="max-w-56 truncate px-4 py-3.5 font-semibold text-slate-900" title="{{ $adjustment->product?->name ?? 'Supply unavailable' }}">{{ $adjustment->product?->name ?? 'Supply unavailable' }}</td>
                     <td class="max-w-36 truncate px-4 py-3.5 font-mono text-xs text-slate-500">{{ $adjustment->product?->sku ?? 'N/A' }}</td>
                     <td class="px-4 py-3.5 text-right font-semibold text-slate-700">{{ number_format($adjustment->old_quantity) }}</td>
                     <td class="px-4 py-3.5 text-right font-semibold text-slate-900">{{ number_format($adjustment->new_quantity) }}</td>
@@ -166,11 +166,11 @@
                     <td class="min-w-48 px-4 py-3.5">
                         @if ($adjustment->status === 'pending')
                         <div class="flex min-w-36 flex-col gap-2">
-                            <button type="button" data-modal-open="approve-adjustment-modal" data-form-action="{{ route('stock-adjustments.approve', $adjustment) }}" data-product-name="{{ $adjustment->product?->name ?? 'this product' }}" data-old-quantity="{{ number_format($adjustment->old_quantity) }}" data-new-quantity="{{ number_format($adjustment->new_quantity) }}" data-adjustment-change="{{ $difference > 0 ? '+' : '' }}{{ number_format($difference) }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2">
+                            <button type="button" data-modal-open="approve-adjustment-modal" data-form-action="{{ route('stock-adjustments.approve', $adjustment) }}" data-product-name="{{ $adjustment->product?->name ?? 'this supply' }}" data-old-quantity="{{ number_format($adjustment->old_quantity) }}" data-new-quantity="{{ number_format($adjustment->new_quantity) }}" data-adjustment-change="{{ $difference > 0 ? '+' : '' }}{{ number_format($difference) }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2">
                                 <svg aria-hidden="true" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m5 12 4 4L19 6" /></svg>
                                 Approve
                             </button>
-                            <button type="button" data-modal-open="reject-adjustment-modal" data-form-action="{{ route('stock-adjustments.reject', $adjustment) }}" data-product-name="{{ $adjustment->product?->name ?? 'this product' }}" data-old-quantity="{{ number_format($adjustment->old_quantity) }}" data-new-quantity="{{ number_format($adjustment->new_quantity) }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-rose-600 bg-rose-600 px-3 py-2.5 text-xs font-semibold text-white shadow-sm shadow-rose-600/20 transition hover:border-rose-700 hover:bg-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2">
+                            <button type="button" data-modal-open="reject-adjustment-modal" data-form-action="{{ route('stock-adjustments.reject', $adjustment) }}" data-product-name="{{ $adjustment->product?->name ?? 'this supply' }}" data-old-quantity="{{ number_format($adjustment->old_quantity) }}" data-new-quantity="{{ number_format($adjustment->new_quantity) }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-rose-600 bg-rose-600 px-3 py-2.5 text-xs font-semibold text-white shadow-sm shadow-rose-600/20 transition hover:border-rose-700 hover:bg-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2">
                                 <svg aria-hidden="true" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18 18 6M6 6l12 12" /></svg>
                                 Reject
                             </button>
@@ -184,7 +184,7 @@
                 @empty
                 <tr>
                     <td colspan="{{ auth()->user()->isAdmin() ? 11 : 10 }}" class="px-6 py-16 text-center">
-                        <p class="text-base font-semibold text-slate-900">No stock adjustments found</p>
+                        <p class="text-base font-semibold text-slate-900">No inventory adjustments found</p>
                         <p class="mt-1 text-sm text-slate-500">Try a different search or reason.</p>
                     </td>
                 </tr>
@@ -204,8 +204,8 @@
                 <svg aria-hidden="true" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m5 12 4 4L19 6" /></svg>
             </span>
             <div class="min-w-0 flex-1">
-                <h2 id="approve-adjustment-title" class="text-lg font-bold text-slate-950">Approve stock adjustment?</h2>
-                <p class="mt-1 text-sm text-slate-500">This will update the recorded stock and create a stock history entry.</p>
+                <h2 id="approve-adjustment-title" class="text-lg font-bold text-slate-950">Approve inventory adjustment?</h2>
+                <p class="mt-1 text-sm text-slate-500">This will update the remaining quantity and create a supply movement history entry.</p>
             </div>
             <button type="button" data-modal-close aria-label="Close approval dialog" class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">&times;</button>
         </div>
@@ -214,7 +214,7 @@
             <div class="grid grid-cols-3 items-center rounded-xl bg-slate-50 px-4 py-3 text-center">
                 <div><span class="block text-[11px] font-semibold uppercase tracking-wide text-slate-400">Current</span><span class="mt-1 block font-semibold text-slate-700" data-modal-field="oldQuantity"></span></div>
                 <span class="text-slate-300" aria-hidden="true">→</span>
-                <div><span class="block text-[11px] font-semibold uppercase tracking-wide text-slate-400">New stock</span><span class="mt-1 block font-semibold text-slate-900" data-modal-field="newQuantity"></span></div>
+                <div><span class="block text-[11px] font-semibold uppercase tracking-wide text-slate-400">New quantity</span><span class="mt-1 block font-semibold text-slate-900" data-modal-field="newQuantity"></span></div>
             </div>
             <p class="text-sm text-slate-600">Change: <span class="font-bold text-emerald-700" data-modal-field="adjustmentChange"></span> units</p>
         </div>
@@ -234,7 +234,7 @@
                 <svg aria-hidden="true" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18 18 6M6 6l12 12" /></svg>
             </span>
             <div class="min-w-0 flex-1">
-                <h2 id="reject-adjustment-title" class="text-lg font-bold text-slate-950">Reject stock adjustment?</h2>
+                <h2 id="reject-adjustment-title" class="text-lg font-bold text-slate-950">Reject inventory adjustment?</h2>
                 <p class="mt-1 text-sm text-slate-500">The requested quantity will not be applied. Add a reason for the record.</p>
             </div>
             <button type="button" data-modal-close aria-label="Close rejection dialog" class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">&times;</button>

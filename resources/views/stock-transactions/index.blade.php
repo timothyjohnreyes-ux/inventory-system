@@ -4,8 +4,8 @@
 <div class="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
     <div>
         <p class="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-sky-600">Inventory activity</p>
-        <h1 class="text-3xl font-bold tracking-tight text-slate-950">Stock history</h1>
-        <p class="mt-2 text-sm text-slate-500">Review incoming and outgoing stock movements.</p>
+        <h1 class="text-3xl font-bold tracking-tight text-slate-950">Supplies Movement History</h1>
+        <p class="mt-2 text-sm text-slate-500">Review supplies received and issued to departments.</p>
     </div>
     <div class="inline-flex items-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm sm:self-auto">
         <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-50 text-sky-700">
@@ -19,7 +19,7 @@
     <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
         <div>
             <h2 id="stock-filters-heading" class="text-base font-semibold text-slate-900">Find transactions</h2>
-            <p class="mt-1 text-sm text-slate-500">Search by product, SKU, or remarks, then filter by movement, user, and date range.</p>
+            <p class="mt-1 text-sm text-slate-500">Search by supply, SKU, or remarks, then filter by movement, user, and date range.</p>
         </div>
         <span id="stock-result-count" class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">{{ $transactions->total() }} {{ \Illuminate\Support\Str::plural('result', $transactions->total()) }}</span>
     </div>
@@ -27,14 +27,14 @@
     <form id="stock-filters-form" action="{{ route('stock-transactions.index') }}" method="GET" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(11rem,0.4fr)_minmax(11rem,0.45fr)_minmax(10rem,0.35fr)_minmax(10rem,0.35fr)_auto] sm:items-end">
         <div>
             <label for="stock-search" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Search</label>
-            <input id="stock-search" type="search" name="search" value="{{ $search }}" placeholder="Product, SKU, or remarks" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
+            <input id="stock-search" type="search" name="search" value="{{ $search }}" placeholder="Supply, SKU, or remarks" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
         </div>
         <div>
             <label for="stock-type" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Movement</label>
             <select name="type" id="stock-type" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-700 shadow-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
                 <option value="">All movements</option>
-                <option value="in" @selected($type === 'in')>Stock in</option>
-                <option value="out" @selected($type === 'out')>Stock out</option>
+                <option value="in" @selected($type === 'in')>Receive Supplies</option>
+                <option value="out" @selected($type === 'out')>Issue Supplies</option>
             </select>
         </div>
         <div>
@@ -72,7 +72,7 @@
         @endif
         @if (filled($type))
         <a href="{{ route('stock-transactions.index', array_filter(['search' => $search, 'user_id' => $userIdFilter, 'start_date' => $startDate, 'end_date' => $endDate])) }}" class="inline-flex items-center gap-2 rounded-full bg-violet-50 px-3 py-1.5 text-sm font-medium text-violet-800 ring-1 ring-inset ring-violet-200 hover:bg-violet-100">
-            Movement: {{ $type === 'in' ? 'Stock in' : 'Stock out' }} <span aria-hidden="true" class="text-violet-600">&times;</span>
+            Movement: {{ $type === 'in' ? 'Received' : 'Issued' }} <span aria-hidden="true" class="text-violet-600">&times;</span>
         </a>
         @endif
         @if (filled($userIdFilter))
@@ -123,7 +123,7 @@
             <thead class="bg-slate-50/80 text-[10px] uppercase tracking-wide text-slate-500 sm:text-[11px] sm:tracking-[0.12em]">
                 <tr>
                     <th scope="col" class="px-1 py-2 font-semibold sm:px-2 sm:py-3.5">ID</th>
-                    <th scope="col" class="px-1 py-2 font-semibold sm:px-2 sm:py-3.5">Product</th>
+                    <th scope="col" class="px-1 py-2 font-semibold sm:px-2 sm:py-3.5">Supply</th>
                     <th scope="col" class="px-1 py-2 font-semibold sm:px-2 sm:py-3.5">SKU</th>
                     <th scope="col" class="px-1 py-2 font-semibold sm:px-2 sm:py-3.5">Move</th>
                     <th scope="col" class="px-1 py-2 font-semibold sm:px-2 sm:py-3.5">User</th>
@@ -138,8 +138,8 @@
                         <td class="overflow-hidden px-1 py-2 sm:px-2 sm:py-3.5">
                             <span class="font-mono text-[10px] font-semibold text-slate-600 sm:text-xs">#{{ $transaction->id }}</span>
                         </td>
-                        <td class="overflow-hidden px-1 py-2 font-semibold text-slate-900 sm:px-2 sm:py-3.5" title="{{ $transaction->product?->name ?? 'Product unavailable' }}">
-                            <span class="block truncate">{{ $transaction->product?->name ?? 'Product unavailable' }}</span>
+                        <td class="overflow-hidden px-1 py-2 font-semibold text-slate-900 sm:px-2 sm:py-3.5" title="{{ $transaction->product?->name ?? 'Supply unavailable' }}">
+                            <span class="block truncate">{{ $transaction->product?->name ?? 'Supply unavailable' }}</span>
                         </td>
                         <td class="overflow-hidden px-1 py-2 font-mono text-[10px] text-slate-500 sm:px-2 sm:py-3.5 sm:text-xs" title="{{ $transaction->product?->sku ?? 'N/A' }}">
                             <span class="block truncate">{{ $transaction->product?->sku ?? 'N/A' }}</span>
@@ -148,12 +148,12 @@
                             @if ($transaction->type === 'in')
                                 <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-1 py-1 text-[10px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200 sm:gap-1.5 sm:px-2.5 sm:text-xs">
                                     <svg aria-hidden="true" class="h-3 w-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m-7-7h14" /></svg>
-                                    <span class="sm:hidden">In</span><span class="hidden sm:inline">Stock in</span>
+                                    <span class="sm:hidden">In</span><span class="hidden sm:inline">Received</span>
                                 </span>
                             @else
                                 <span class="inline-flex items-center gap-1 rounded-full bg-orange-50 px-1 py-1 text-[10px] font-semibold text-orange-700 ring-1 ring-inset ring-orange-200 sm:gap-1.5 sm:px-2.5 sm:text-xs">
                                     <svg aria-hidden="true" class="h-3 w-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14" /></svg>
-                                    <span class="sm:hidden">Out</span><span class="hidden sm:inline">Stock out</span>
+                                    <span class="sm:hidden">Out</span><span class="hidden sm:inline">Issued</span>
                                 </span>
                             @endif
                         </td>
@@ -187,8 +187,8 @@
                             <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
                                 <svg aria-hidden="true" class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6.75A2.75 2.75 0 0 1 6.75 4h10.5A2.75 2.75 0 0 1 20 6.75v10.5A2.75 2.75 0 0 1 17.25 20H6.75A2.75 2.75 0 0 1 4 17.25V6.75ZM8 8h8m-8 4h8m-8 4h4" /></svg>
                             </div>
-                            <p class="mt-4 text-base font-semibold text-slate-900">No stock movements yet</p>
-                            <p class="mt-1 text-sm text-slate-500">Stock in and stock out activity will appear here.</p>
+                            <p class="mt-4 text-base font-semibold text-slate-900">No supply movements yet</p>
+                            <p class="mt-1 text-sm text-slate-500">Receipts and supplies issued to departments will appear here.</p>
                         </td>
                     </tr>
                 @endforelse

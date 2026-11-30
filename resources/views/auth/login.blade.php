@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0f172a">
-    <title>Login | TIM Inventory</title>
+    <title>Login | Company Supplies Inventory System</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
@@ -20,7 +20,7 @@
                 <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/20 backdrop-blur">
                     <svg aria-hidden="true" class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="m4 7 8-4 8 4v10l-8 4-8-4V7Zm0 0 8 4m8-4-8 4m0 0v10" /></svg>
                 </span>
-                <span class="text-sm font-semibold tracking-wide text-white/90">TIM Inventory</span>
+                <span class="text-sm font-semibold tracking-wide text-white/90">Company Supplies Inventory System</span>
             </div>
 
             <div class="relative z-10 max-w-lg">
@@ -29,10 +29,10 @@
                     Inventory at a glance
                 </span>
                 <h1 class="text-4xl font-bold leading-tight tracking-tight xl:text-5xl">Keep every item<br>in its right place.</h1>
-                <p class="mt-5 max-w-md text-base leading-7 text-slate-200">A clear view of your products, stock movements, and team activity—all in one place.</p>
+                <p class="mt-5 max-w-md text-base leading-7 text-slate-200">A clear view of available company supplies, recent movements, and team activity—all in one place.</p>
             </div>
 
-            <p class="relative z-10 text-xs font-medium text-white/60">Organized stock. Confident decisions.</p>
+            <p class="relative z-10 text-xs font-medium text-white/60">Organized supplies. Confident decisions.</p>
         </aside>
 
         <section class="flex items-center justify-center px-6 py-10 sm:px-10 sm:py-12 lg:px-14">

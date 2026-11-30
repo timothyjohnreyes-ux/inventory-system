@@ -137,9 +137,9 @@
                             @php
                                 $actionKey = strtolower($log->action);
                                 [$actionStyle, $actionDot, $actionLabel] = match ($actionKey) {
-                                    'logout', 'deleted', 'deactivated', 'stock_out', 'stock adjustment rejected' => ['bg-rose-50 text-rose-700 ring-rose-200', 'bg-rose-500', \Illuminate\Support\Str::headline($log->action)],
-                                    'login', 'created', 'activated', 'stock_in', 'stock adjustment approved' => ['bg-emerald-50 text-emerald-700 ring-emerald-200', 'bg-emerald-500', \Illuminate\Support\Str::headline($log->action)],
-                                    'updated', 'stock adjustment request' => ['bg-amber-50 text-amber-700 ring-amber-200', 'bg-amber-500', \Illuminate\Support\Str::headline($log->action)],
+                                    'logout', 'deleted', 'deactivated', 'stock_out', 'stock adjustment rejected' => ['bg-rose-50 text-rose-700 ring-rose-200', 'bg-rose-500', match ($actionKey) { 'stock_out' => 'Supplies Issued', 'stock adjustment rejected' => 'Inventory Adjustment Rejected', default => \Illuminate\Support\Str::headline($log->action) }],
+                                    'login', 'created', 'activated', 'stock_in', 'stock adjustment approved' => ['bg-emerald-50 text-emerald-700 ring-emerald-200', 'bg-emerald-500', match ($actionKey) { 'stock_in' => 'Supplies Received', 'stock adjustment approved' => 'Inventory Adjustment Approved', default => \Illuminate\Support\Str::headline($log->action) }],
+                                    'updated', 'stock adjustment request' => ['bg-amber-50 text-amber-700 ring-amber-200', 'bg-amber-500', $actionKey === 'stock adjustment request' ? 'Inventory Adjustment Request' : \Illuminate\Support\Str::headline($log->action)],
                                     default => ['bg-slate-50 text-slate-700 ring-slate-200', 'bg-slate-500', \Illuminate\Support\Str::headline($log->action)],
                                 };
                             @endphp

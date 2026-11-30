@@ -4,12 +4,12 @@
 <div class="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
     <div>
         <p class="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-sky-600">Catalog</p>
-        <h1 class="text-3xl font-bold tracking-tight text-slate-950">Edit product</h1>
+        <h1 class="text-3xl font-bold tracking-tight text-slate-950">Edit Supply</h1>
         <p class="mt-2 text-sm text-slate-500">Update the details and current inventory for {{ $product->name }}.</p>
     </div>
     <a href="{{ route('products.index') }}" class="inline-flex items-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 sm:self-auto">
         <svg aria-hidden="true" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 12H5m7 7-7-7 7-7" /></svg>
-        Back to products
+        Back to Supplies
     </a>
 </div>
 
@@ -19,7 +19,7 @@
 
     <div class="grid gap-5 p-5 sm:grid-cols-2 sm:gap-6 sm:p-7">
         <div>
-            <label class="mb-2 block text-sm font-semibold text-slate-700" for="name">Product name <span class="text-rose-500">*</span></label>
+            <label class="mb-2 block text-sm font-semibold text-slate-700" for="name">Supply name <span class="text-rose-500">*</span></label>
             <input type="text" name="name" id="name" value="{{ old('name', $product->name) }}" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-sky-500 focus:ring-4 focus:ring-sky-100" required autofocus>
             @error('name')
                 <p class="mt-2 text-sm font-medium text-rose-600">{{ $message }}</p>
@@ -27,9 +27,9 @@
         </div>
 
         <div>
-            <label class="mb-2 block text-sm font-semibold text-slate-700" for="category_id">Category <span class="text-rose-500">*</span></label>
+            <label class="mb-2 block text-sm font-semibold text-slate-700" for="category_id">Supply Category <span class="text-rose-500">*</span></label>
             <select class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-sky-500 focus:ring-4 focus:ring-sky-100" name="category_id" id="category_id" required>
-                <option value="">Select a category</option>
+                <option value="">Select a supply category</option>
                 @foreach ($categories as $category)
                     <option value="{{ $category->id }}" {{ old('category_id', $product->category_id) == $category->id ? 'selected' : '' }}>{{ $category->name }}</option>
                 @endforeach

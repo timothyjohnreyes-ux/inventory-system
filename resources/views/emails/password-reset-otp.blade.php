@@ -9,7 +9,7 @@
 
     <div style="max-width: 500px; margin: auto; background: #ffffff; padding: 30px; border-radius: 10px;">
 
-        <h2 style="color: #1e293b;">TIM Inventory System</h2>
+        <h2 style="color: #1e293b;">Company Supplies Inventory System</h2>
 
         <p>Hello,</p>
 

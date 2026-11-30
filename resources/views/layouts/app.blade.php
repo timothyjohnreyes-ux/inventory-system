@@ -1,10 +1,10 @@
 @php
 $currentSection = match (true) {
 request()->routeIs('dashboard') => 'Dashboard',
-request()->routeIs('products.*') => 'Products',
-request()->routeIs('categories.*') => 'Categories',
-request()->routeIs('stock-transactions.*') => 'Stock History',
-request()->routeIs('stock-adjustments.*') => 'Stock Adjustments',
+request()->routeIs('products.*') => 'Supplies',
+request()->routeIs('categories.*') => 'Supply Categories',
+request()->routeIs('stock-transactions.*') => 'Supplies Movement History',
+request()->routeIs('stock-adjustments.*') => 'Inventory Adjustments',
 request()->routeIs('activity-logs.*') => 'Activity Log',
 default => 'Inventory',
 };
@@ -16,7 +16,7 @@ default => 'Inventory',
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f8fafc">
-    <title>{{ $title ?? $currentSection.' | TIM Inventory' }}</title>
+    <title>{{ $title ?? $currentSection.' | '.config('app.name') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
@@ -31,8 +31,8 @@ default => 'Inventory',
                         </svg>
                     </span>
                     <span class="min-w-0">
-                        <span class="block truncate text-lg font-bold tracking-tight text-slate-950"><span class="text-sky-600">TIM</span> Inventory</span>
-                        <span class="mt-0.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">Stock management</span>
+                        <span class="block truncate text-lg font-bold tracking-tight text-slate-950">Company Supplies</span>
+                        <span class="mt-0.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">Inventory System</span>
                     </span>
                 </a>
 
@@ -62,7 +62,7 @@ default => 'Inventory',
                     <svg aria-hidden="true" class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 0v9m8-4.5-8 4.5m-8-4.5 8 4.5m0 0V21" />
                     </svg>
-                    Products
+                    Supplies
                 </a>
 
                 <a href="{{ route('categories.index') }}" @class([ 'group flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2' , 'bg-sky-600 text-white shadow-sm shadow-sky-600/20'=> request()->routeIs('categories.*'),
@@ -71,7 +71,7 @@ default => 'Inventory',
                     <svg aria-hidden="true" class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 4.75A1.75 1.75 0 0 1 5.75 3h4.5A1.75 1.75 0 0 1 12 4.75v4.5A1.75 1.75 0 0 1 10.25 11h-4.5A1.75 1.75 0 0 1 4 9.25v-4.5Zm8 10A1.75 1.75 0 0 1 13.75 13h4.5A1.75 1.75 0 0 1 20 14.75v4.5A1.75 1.75 0 0 1 18.25 21h-4.5A1.75 1.75 0 0 1 12 19.25v-4.5Zm0-10A1.75 1.75 0 0 1 13.75 3h4.5A1.75 1.75 0 0 1 20 4.75v4.5A1.75 1.75 0 0 1 18.25 11h-4.5A1.75 1.75 0 0 1 12 9.25v-4.5Zm-8 10A1.75 1.75 0 0 1 5.75 13h4.5A1.75 1.75 0 0 1 12 14.75v4.5A1.75 1.75 0 0 1 10.25 21h-4.5A1.75 1.75 0 0 1 4 19.25v-4.5Z" />
                     </svg>
-                    Categories
+                    Supply Categories
                 </a>
 
                 <a href="{{ route('stock-transactions.index') }}" @class([ 'group flex w-full items-center justify-between gap-5 rounded-xl px-4 py-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2' , 'bg-sky-600 text-white shadow-sm shadow-sky-600/20'=> request()->routeIs('stock-transactions.*'),
@@ -81,7 +81,7 @@ default => 'Inventory',
                         <svg aria-hidden="true" class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l2.5 1.5M20.25 12a8.25 8.25 0 1 1-2.42-5.83M20.25 4.5v4.75H15.5" />
                         </svg>
-                        Stock History
+                        Supplies Movement History
                     </span>
                     @if ($unreadStockTransactionCount > 0)
                     <span class="inline-flex min-w-6 items-center justify-center rounded-full bg-rose-600 px-2 py-1 text-xs font-bold leading-none text-white ring-2 ring-white" aria-label="{{ $unreadStockTransactionCount }} unread transactions">
@@ -97,10 +97,10 @@ default => 'Inventory',
                         <svg aria-hidden="true" class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 5v14m-7-7h14" />
                         </svg>
-                        Stock Adjustments
+                        Inventory Adjustments
                     </span>
                     @if ($unreadStockAdjustmentCount > 0)
-                    <span class="inline-flex min-w-6 items-center justify-center rounded-full bg-rose-600 px-2 py-1 text-xs font-bold leading-none text-white ring-2 ring-white" aria-label="{{ $unreadStockAdjustmentCount }} unread stock adjustments">
+                    <span class="inline-flex min-w-6 items-center justify-center rounded-full bg-rose-600 px-2 py-1 text-xs font-bold leading-none text-white ring-2 ring-white" aria-label="{{ $unreadStockAdjustmentCount }} unread inventory adjustments">
                         {{ $unreadStockAdjustmentCount > 99 ? '99+' : $unreadStockAdjustmentCount }}
                     </span>
                     @endif
@@ -146,8 +146,8 @@ default => 'Inventory',
 
             <div class="hidden border-t border-slate-100 p-5 lg:block">
                 <div class="rounded-2xl bg-slate-50 p-4">
-                    <p class="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">Inventory workspace</p>
-                    <p class="mt-2 text-xs leading-5 text-slate-500">Keep products, categories, and stock movements organized in one place.</p>
+                    <p class="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">Supplies Management</p>
+                    <p class="mt-2 text-xs leading-5 text-slate-500">Manage company supplies, supply categories, and recent inventory movements.</p>
                 </div>
 
 
@@ -168,7 +168,7 @@ default => 'Inventory',
             <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 shadow-sm shadow-slate-900/[0.02] backdrop-blur-xl">
                 <div class="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
                     <div class="min-w-0">
-                        <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">TIM Inventory</p>
+                        <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">Company Supplies Inventory System</p>
                         <p class="truncate text-sm font-semibold text-slate-800">{{ $currentSection }}</p>
                     </div>
 
@@ -251,7 +251,7 @@ default => 'Inventory',
                         </svg>
                     </span>
                     <div class="min-w-0 pt-0.5">
-                        <h2 id="logout-confirm-title" class="text-lg font-bold tracking-tight text-slate-950">Log out of TIM Inventory?</h2>
+                        <h2 id="logout-confirm-title" class="text-lg font-bold tracking-tight text-slate-950">Log out of Company Supplies Inventory System?</h2>
                         <p id="logout-confirm-description" class="mt-2 text-sm leading-6 text-slate-600">You can sign back in anytime with your account.</p>
                     </div>
                 </div>

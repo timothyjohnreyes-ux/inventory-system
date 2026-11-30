@@ -5,8 +5,8 @@
 <div class="mb-7 flex min-w-0 flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
     <div>
         <p class="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-sky-600">Catalog</p>
-        <h1 class="text-3xl font-bold tracking-tight text-slate-950">Products</h1>
-        <p class="mt-2 text-sm text-slate-500">Manage product details and keep stock levels up to date.</p>
+        <h1 class="text-3xl font-bold tracking-tight text-slate-950">Supplies</h1>
+        <p class="mt-2 text-sm text-slate-500">Manage company supplies and monitor remaining inventory quantities.</p>
     </div>
     @if (auth()->user()->isAdmin())
     <button
@@ -17,34 +17,34 @@
         <svg aria-hidden="true" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m-7-7h14" />
         </svg>
-        Add product
+        Add Supply
     </button>
     @endif
 </div>
 
 <section class="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="product-filters-heading">
 
-    <div class="mb-5 flex flex-wrap gap-2" role="navigation" aria-label="Product status">
+    <div class="mb-5 flex flex-wrap gap-2" role="navigation" aria-label="Supply status">
         <a
             href="{{ route('products.index', array_merge(request()->except('page', 'status'), ['status' => 'active'])) }}"
             class="inline-flex items-center rounded-xl px-4 py-2.5 text-sm font-semibold transition {{ $status === 'active' ? 'bg-sky-600 text-white shadow-sm' : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50' }}">
-            Active Products
+            Active Supplies
         </a>
 
         <a
             href="{{ route('products.index', array_merge(request()->except('page', 'status'), ['status' => 'archived'])) }}"
             class="inline-flex items-center rounded-xl px-4 py-2.5 text-sm font-semibold transition {{ $status === 'archived' ? 'bg-sky-600 text-white shadow-sm' : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50' }}">
-            Archived Products
+            Archived Supplies
         </a>
     </div>
 
     <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
-            <h2 id="product-filters-heading" class="text-base font-semibold text-slate-900">Find products</h2>
-            <p class="mt-1 text-sm text-slate-500">Search by name or SKU, or narrow results by category.</p>
+            <h2 id="product-filters-heading" class="text-base font-semibold text-slate-900">Find Supplies</h2>
+            <p class="mt-1 text-sm text-slate-500">Search by name or SKU, or narrow results by supply category.</p>
         </div>
         <span id="product-result-count" class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
-            {{ $products->total() }} {{ \Illuminate\Support\Str::plural('product', $products->total()) }}
+            {{ $products->total() }} {{ \Illuminate\Support\Str::plural('supply', $products->total()) }}
         </span>
     </div>
 
@@ -57,7 +57,7 @@
                 type="search"
                 name="search"
                 value="{{ $search ?? request('search') }}"
-                placeholder="Product name or SKU"
+                placeholder="Supply name or SKU"
                 class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
         </div>
 
@@ -104,24 +104,24 @@
         </div>
 
         <div>
-            <label for="stock-status" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Stock level</label>
+            <label for="stock-status" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Inventory level</label>
             <select
                 name="stock_status"
                 id="stock-status"
                 class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-700 shadow-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
-                <option value="all" {{ $stockStatus === 'all' ? 'selected' : '' }}>All stock</option>
-                <option value="low_stock" {{ $stockStatus === 'low_stock' ? 'selected' : '' }}>Low stock</option>
-                <option value="out_of_stock" {{ $stockStatus === 'out_of_stock' ? 'selected' : '' }}>Out of stock</option>
+                <option value="all" {{ $stockStatus === 'all' ? 'selected' : '' }}>All supplies</option>
+                <option value="low_stock" {{ $stockStatus === 'low_stock' ? 'selected' : '' }}>Low stock supplies</option>
+                <option value="out_of_stock" {{ $stockStatus === 'out_of_stock' ? 'selected' : '' }}>Out of stock supplies</option>
             </select>
         </div>
 
         <div>
-            <label for="product-category" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Category</label>
+            <label for="product-category" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Supply Category</label>
             <select
                 id="product-category"
                 name="category_id"
                 class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-700 shadow-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
-                <option value="">All categories</option>
+                <option value="">All supply categories</option>
                 @foreach ($categories as $category)
                 <option value="{{ $category->id }}" {{ (string) ($categoryId ?? '') === (string) $category->id ? 'selected' : '' }}>
                     {{ $category->name }}
@@ -161,19 +161,19 @@
         @endif
         @if ($stockStatus === 'low_stock')
         <a href="{{ route('products.index', array_filter(['search' => $search, 'category_id' => $categoryId, 'sort' => $sort, 'status' => $status])) }}" class="inline-flex items-center gap-2 rounded-full bg-amber-50 px-3 py-1.5 text-sm font-medium text-amber-800 ring-1 ring-inset ring-amber-200 hover:bg-amber-100">
-            Low stock <span aria-hidden="true" class="text-amber-600">&times;</span>
+            Low stock supplies <span aria-hidden="true" class="text-amber-600">&times;</span>
         </a>
         @endif
         @if ($stockStatus === 'out_of_stock')
         <a href="{{ route('products.index', array_filter(['search' => $search, 'category_id' => $categoryId, 'sort' => $sort, 'status' => $status])) }}" class="inline-flex items-center gap-2 rounded-full bg-rose-50 px-3 py-1.5 text-sm font-medium text-rose-800 ring-1 ring-inset ring-rose-200 hover:bg-rose-100">
-            Out of stock <span aria-hidden="true" class="text-rose-600">&times;</span>
+            Out of stock supplies <span aria-hidden="true" class="text-rose-600">&times;</span>
         </a>
         @endif
         @if (filled($categoryId))
         @php($activeCategory = $categories->firstWhere('id', $categoryId))
         @if ($activeCategory)
         <a href="{{ route('products.index', array_filter(['search' => $search, 'sort' => $sort, 'status' => $status, 'stock_status' => in_array($stockStatus, ['low_stock', 'out_of_stock'], true) ? $stockStatus : null])) }}" class="inline-flex items-center gap-2 rounded-full bg-violet-50 px-3 py-1.5 text-sm font-medium text-violet-800 ring-1 ring-inset ring-violet-200 hover:bg-violet-100">
-            Category: {{ $activeCategory->name }} <span aria-hidden="true" class="text-violet-600">&times;</span>
+            Supply category: {{ $activeCategory->name }} <span aria-hidden="true" class="text-violet-600">&times;</span>
         </a>
         @endif
         @endif
@@ -187,7 +187,7 @@
         <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
             <tr>
                 <th scope="col" class="whitespace-nowrap px-4 py-3.5 font-semibold">ID</th>
-                <th scope="col" class="whitespace-nowrap px-4 py-3.5 font-semibold">Product</th>
+                <th scope="col" class="whitespace-nowrap px-4 py-3.5 font-semibold">Supply</th>
                 <th scope="col" class="whitespace-nowrap px-4 py-3.5 font-semibold">SKU</th>
                 <th scope="col" class="whitespace-nowrap px-4 py-3.5 font-semibold">Quantity</th>
                 <th scope="col" class="whitespace-nowrap px-4 py-3.5 text-right font-semibold">Price</th>
@@ -215,7 +215,7 @@
                         @endif
 
                         @if ($hasPendingAdjustment)
-                        <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-700 ring-1 ring-inset ring-amber-200" title="This product has an adjustment waiting for admin approval">
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-700 ring-1 ring-inset ring-amber-200" title="This supply has an adjustment waiting for admin approval">
                             <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
                             Pending review
                         </span>
@@ -256,7 +256,7 @@
                         <a
                             href="{{ route('products.show', $product->id) }}"
                             aria-label="View {{ $product->name }}"
-                            title="View product"
+                            title="View supply"
                             class="inline-flex h-9 w-9 items-center justify-center rounded-xl text-sky-700 transition hover:bg-sky-50 hover:text-sky-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400">
                             <svg aria-hidden="true" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7Z" />
@@ -272,8 +272,8 @@
                             data-product-name="{{ $product->name }}"
                             data-product-sku="{{ $product->sku }}"
                             data-current-stock="{{ $product->quantity }}"
-                            aria-label="Stock in {{ $product->name }}"
-                            title="Stock in"
+                            aria-label="Receive supplies for {{ $product->name }}"
+                            title="Receive supplies"
                             class="inline-flex h-9 w-9 items-center justify-center rounded-xl text-emerald-600 transition hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
                             <svg aria-hidden="true" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m-7-7h14" />
@@ -288,8 +288,8 @@
                             data-product-name="{{ $product->name }}"
                             data-product-sku="{{ $product->sku }}"
                             data-current-stock="{{ $availableStock }}"
-                            aria-label="Stock out {{ $product->name }}"
-                            title="Stock out"
+                            aria-label="Issue supplies for {{ $product->name }}"
+                            title="Issue supplies"
                             class="inline-flex h-9 w-9 items-center justify-center rounded-xl text-orange-600 transition hover:bg-orange-50 hover:text-orange-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400">
                             <svg aria-hidden="true" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14" />
@@ -354,8 +354,8 @@
             @empty
             <tr>
                 <td colspan="8" class="px-6 py-14 text-center">
-                    <p class="text-base font-semibold text-slate-900">No products found</p>
-                    <p class="mt-1 text-sm text-slate-500">Try a different search or category.</p>
+                    <p class="text-base font-semibold text-slate-900">No supplies found</p>
+                    <p class="mt-1 text-sm text-slate-500">Try a different search or supply category.</p>
                     <a href="{{ route('products.index') }}" class="mt-4 inline-flex rounded-lg px-3 py-2 text-sm font-semibold text-sky-700 hover:bg-sky-50">Clear filters</a>
                 </td>
             </tr>
@@ -378,10 +378,10 @@
     <div class="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20">
         <div class="flex items-center justify-between border-b border-slate-200 px-6 py-5">
             <div>
-                <h2 class="text-xl font-bold text-slate-900">Stock In</h2>
-                <p class="mt-1 text-sm text-slate-500">Add stock to the selected product.</p>
+                <h2 class="text-xl font-bold text-slate-900">Receive Supplies</h2>
+                <p class="mt-1 text-sm text-slate-500">Record incoming supplies for the selected item.</p>
             </div>
-            <button type="button" data-modal-close class="rounded-xl p-2 text-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500" aria-label="Close stock in modal">&times;</button>
+            <button type="button" data-modal-close class="rounded-xl p-2 text-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500" aria-label="Close receive supplies modal">&times;</button>
         </div>
 
         <form action="{{ route('stock-transactions.store') }}" method="POST" class="max-h-[80vh] space-y-5 overflow-y-auto p-6">
@@ -397,7 +397,7 @@
             <div class="rounded-xl border border-emerald-100 bg-emerald-50 p-4">
                 <p class="text-sm font-semibold text-emerald-900" data-modal-field="productName">{{ old('form_type') === 'stock_transaction' && old('type') === 'in' ? old('product_name') : '' }}</p>
                 <p class="mt-1 text-xs text-emerald-700">SKU: <span data-modal-field="productSku">{{ old('form_type') === 'stock_transaction' && old('type') === 'in' ? old('product_sku') : '' }}</span></p>
-                <p class="mt-2 text-sm text-emerald-800">Current stock: <span class="font-semibold" data-modal-field="currentStock">{{ old('form_type') === 'stock_transaction' && old('type') === 'in' ? old('current_stock') : '' }}</span></p>
+                <p class="mt-2 text-sm text-emerald-800">Current quantity: <span class="font-semibold" data-modal-field="currentStock">{{ old('form_type') === 'stock_transaction' && old('type') === 'in' ? old('current_stock') : '' }}</span></p>
             </div>
 
             <div>
@@ -424,7 +424,7 @@
 
             <div class="flex justify-end gap-3 border-t border-slate-200 pt-5">
                 <button type="button" data-modal-close class="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">Cancel</button>
-                <button type="submit" class="rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2">Record Stock In</button>
+                <button type="submit" class="rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2">Record Receipt</button>
             </div>
         </form>
     </div>
@@ -440,10 +440,10 @@
     <div class="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20">
         <div class="flex items-center justify-between border-b border-slate-200 px-6 py-5">
             <div>
-                <h2 class="text-xl font-bold text-slate-900">Stock Out</h2>
-                <p class="mt-1 text-sm text-slate-500">Remove stock from the selected product.</p>
+                <h2 class="text-xl font-bold text-slate-900">Issue Supplies</h2>
+                <p class="mt-1 text-sm text-slate-500">Record supplies issued from the selected item.</p>
             </div>
-            <button type="button" data-modal-close class="rounded-xl p-2 text-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500" aria-label="Close stock out modal">&times;</button>
+            <button type="button" data-modal-close class="rounded-xl p-2 text-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500" aria-label="Close issue supplies modal">&times;</button>
         </div>
 
         <form action="{{ route('stock-transactions.store') }}" method="POST" class="max-h-[80vh] space-y-5 overflow-y-auto p-6">
@@ -459,7 +459,7 @@
             <div class="rounded-xl border border-orange-100 bg-orange-50 p-4">
                 <p class="text-sm font-semibold text-orange-900" data-modal-field="productName">{{ old('form_type') === 'stock_transaction' && old('type') === 'out' ? old('product_name') : '' }}</p>
                 <p class="mt-1 text-xs text-orange-700">SKU: <span data-modal-field="productSku">{{ old('form_type') === 'stock_transaction' && old('type') === 'out' ? old('product_sku') : '' }}</span></p>
-                <p class="mt-2 text-sm text-orange-800">Available stock: <span class="font-semibold" data-modal-field="currentStock">{{ old('form_type') === 'stock_transaction' && old('type') === 'out' ? old('current_stock') : '' }}</span></p>
+                <p class="mt-2 text-sm text-orange-800">Available quantity: <span class="font-semibold" data-modal-field="currentStock">{{ old('form_type') === 'stock_transaction' && old('type') === 'out' ? old('current_stock') : '' }}</span></p>
             </div>
 
             <div>
@@ -480,7 +480,7 @@
 
             <div class="flex justify-end gap-3 border-t border-slate-200 pt-5">
                 <button type="button" data-modal-close class="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">Cancel</button>
-                <button type="submit" class="rounded-xl bg-orange-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2">Record Stock Out</button>
+                <button type="submit" class="rounded-xl bg-orange-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2">Record Issue</button>
             </div>
         </form>
     </div>
@@ -498,10 +498,10 @@
 
         <div class="flex items-center justify-between border-b border-slate-200 px-6 py-5">
             <div>
-                <h2 class="text-xl font-bold text-slate-900">Stock Adjustment</h2>
-                <p class="mt-1 text-sm text-slate-500">Set the actual quantity after a physical count or stock discrepancy.</p>
+                <h2 class="text-xl font-bold text-slate-900">Inventory Adjustment</h2>
+                <p class="mt-1 text-sm text-slate-500">Set the actual quantity after a physical count or inventory discrepancy.</p>
             </div>
-            <button type="button" data-modal-close class="rounded-xl p-2 text-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500" aria-label="Close stock adjustment dialog">&times;</button>
+            <button type="button" data-modal-close class="rounded-xl p-2 text-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500" aria-label="Close inventory adjustment dialog">&times;</button>
         </div>
 
         <form action="{{ route('stock-adjustments.store') }}" method="POST" class="max-h-[80vh] space-y-5 overflow-y-auto p-6">
@@ -518,7 +518,7 @@
                 value="{{ old('form_type') === 'stock_adjustment' ? old('product_id') : '' }}">
 
             <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                <p class="mb-1 text-xs font-bold uppercase tracking-wide text-slate-500">Selected product</p>
+                <p class="mb-1 text-xs font-bold uppercase tracking-wide text-slate-500">Selected supply</p>
                 <input
                     type="text"
                     id="adjustment_product_name"
@@ -527,7 +527,7 @@
                     data-modal-field="productName"
                     value="{{ old('form_type') === 'stock_adjustment' ? old('product_name') : '' }}"
                     class="w-full cursor-not-allowed border-0 bg-transparent px-0 py-0 text-base font-semibold text-slate-900 outline-none">
-                <p class="mt-1 text-xs text-slate-500">Recorded stock: <span class="font-semibold text-slate-700" data-modal-field="currentStock">{{ old('form_type') === 'stock_adjustment' ? old('current_stock') : '' }}</span></p>
+                <p class="mt-1 text-xs text-slate-500">Recorded quantity: <span class="font-semibold text-slate-700" data-modal-field="currentStock">{{ old('form_type') === 'stock_adjustment' ? old('current_stock') : '' }}</span></p>
                 <input
                     type="hidden"
                     id="adjustment_current_stock"
@@ -540,7 +540,7 @@
                 <svg aria-hidden="true" class="mt-0.5 h-5 w-5 shrink-0 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 16h-1v-4h-1m1-8a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 5h.01" />
                 </svg>
-                <p>Adjustment requests are reviewed by an admin. Stock will only change after approval; deducted units are held while the request is pending.</p>
+                <p>Adjustment requests are reviewed by an admin. Inventory changes after approval; deducted units are held while the request is pending.</p>
             </div>
 
             <div id="physical-count-field" class="hidden">
@@ -575,8 +575,8 @@
                         name="adjustment_action"
                         class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
                         <option value="">Select Action</option>
-                        <option value="add" @selected(old('adjustment_action')==='add' )>Add Stock</option>
-                        <option value="deduct" @selected(old('adjustment_action')==='deduct' )>Deduct Stock</option>
+                        <option value="add" @selected(old('adjustment_action')==='add' )>Receive Supplies</option>
+                        <option value="deduct" @selected(old('adjustment_action')==='deduct' )>Issue Supplies</option>
                     </select>
                 </div>
 
@@ -646,7 +646,7 @@
         <div class="flex items-center justify-between border-b border-slate-200 px-6 py-5">
             <div>
                 <h2 class="text-xl font-bold text-slate-900">
-                    Add Product
+                    Add Supply
                 </h2>
 
                 <p class="mt-1 text-sm text-slate-500">
@@ -678,7 +678,7 @@
                     <label
                         class="mb-2 block text-sm font-semibold text-slate-700"
                         for="modal_name">
-                        Product Name
+                        Supply Name
                     </label>
 
                     <input
@@ -701,14 +701,14 @@
                     <label
                         class="mb-2 block text-sm font-semibold text-slate-700"
                         for="modal_category_id">
-                        Category
+                        Supply Category
                     </label>
 
                     <select
                         class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 shadow-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100"
                         name="category_id"
                         id="modal_category_id">
-                        <option value="">Select Category</option>
+                        <option value="">Select Supply Category</option>
 
                         @foreach($categories as $category)
                         <option
@@ -836,7 +836,7 @@
                     <button
                         type="submit"
                         class="rounded-xl bg-sky-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2">
-                        Add Product
+                        Add Supply
                     </button>
 
                 </div>
@@ -858,10 +858,10 @@
     <div class="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20">
         <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
             <div>
-                <h2 class="text-lg font-semibold text-slate-900">Edit Product</h2>
-                <p class="mt-1 text-sm text-slate-500">Update product details.</p>
+                <h2 class="text-lg font-semibold text-slate-900">Edit Supply</h2>
+                <p class="mt-1 text-sm text-slate-500">Update supply details.</p>
             </div>
-            <button type="button" data-modal-close aria-label="Close edit product dialog" class="rounded-xl p-2 text-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">&times;</button>
+            <button type="button" data-modal-close aria-label="Close edit supply dialog" class="rounded-xl p-2 text-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">&times;</button>
         </div>
 
         <form action="{{ old('edit_product_id') ? route('products.update', old('edit_product_id')) : '#' }}" method="POST" class="max-h-[80vh] space-y-4 overflow-y-auto p-5">
@@ -871,7 +871,7 @@
             <input type="hidden" name="edit_product_id" value="{{ old('edit_product_id') }}" data-modal-field="editProductId">
 
             <div>
-                <label class="mb-1 block text-sm font-medium text-slate-700" for="edit_product_name">Product Name</label>
+                <label class="mb-1 block text-sm font-medium text-slate-700" for="edit_product_name">Supply Name</label>
                 <input data-modal-field="name" id="edit_product_name" name="name" value="{{ old('name') }}" required class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
                 @if(old('form_type') === 'edit_product')
                 @error('name') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
@@ -901,9 +901,9 @@
                     </div>
                 </div>
                 <div>
-                    <label class="mb-1 block text-sm font-medium text-slate-700" for="edit_product_category_id">Category</label>
+                    <label class="mb-1 block text-sm font-medium text-slate-700" for="edit_product_category_id">Supply Category</label>
                     <select data-modal-field="categoryId" id="edit_product_category_id" name="category_id" required class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
-                        <option value="">Select Category</option>
+                        <option value="">Select Supply Category</option>
                         @foreach($categories as $category)
                         <option value="{{ $category->id }}" {{ old('category_id') == $category->id ? 'selected' : '' }}>{{ $category->name }}</option>
                         @endforeach
@@ -917,7 +917,7 @@
                     <div class="group relative">
                         <input data-modal-field="quantity" id="edit_product_quantity" type="number" min="0" value="{{ old('quantity', $products->getCollection()->firstWhere('id', old('edit_product_id'))?->quantity ?? '') }}" readonly aria-describedby="edit-product-quantity-tooltip" class="w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-500">
                         <span id="edit-product-quantity-tooltip" role="tooltip" class="pointer-events-none absolute bottom-full left-0 z-10 mb-2 w-max max-w-64 rounded-lg bg-slate-900 px-3 py-2 text-xs font-medium text-white opacity-0 shadow-lg transition-opacity duration-75 group-hover:opacity-100 group-focus-within:opacity-100">
-                            Quantity is managed through stock in and stock out transactions.
+                            Quantities are updated when supplies are received or issued.
                         </span>
                     </div>
 

@@ -174,7 +174,7 @@
             <div class="grid gap-4 sm:grid-cols-2">
                 <div>
                     <label for="new-user-name" class="mb-1.5 block text-sm font-medium text-slate-700">Full name</label>
-                    <input id="new-user-name" name="name" type="text" value="{{ old('name') }}" required maxlength="255" autocomplete="name" aria-describedby="new-user-name-error" placeholder="e.g. Timothy John Reyes" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
+                    <input id="new-user-name" name="name" type="text" value="{{ old('name') }}" required maxlength="255" autocomplete="name" aria-describedby="new-user-name-error" placeholder="e.g. Alex Morgan" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
                     <p id="new-user-name-error" data-user-error="name" role="alert" class="{{ $errors->has('name') ? 'mt-1.5 text-xs font-medium text-rose-600' : 'hidden' }}">{{ $errors->first('name') }}</p>
                 </div>
                 <div>

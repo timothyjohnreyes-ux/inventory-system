@@ -5,12 +5,12 @@
 <div class="space-y-8">
     <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-            <p class="mb-2 text-sm font-semibold uppercase tracking-[0.18em] text-sky-600">Inventory overview</p>
+            <p class="mb-2 text-sm font-semibold uppercase tracking-[0.18em] text-sky-600">Supplies overview</p>
             <h1 class="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Dashboard</h1>
-            <p class="mt-2 text-sm text-slate-500">Overview of your inventory.</p>
+            <p class="mt-2 text-sm text-slate-500">Track available company supplies, incoming supplies, supplies issued to departments, and remaining inventory quantities.</p>
         </div>
         <div class="hidden rounded-full bg-sky-50 px-4 py-2 text-sm font-medium text-sky-700 sm:block">
-            Stay on top of your stock
+            Monitor low-stock levels and recent supply movements.
         </div>
     </div>
 
@@ -18,7 +18,7 @@
         <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
             <div class="flex items-start justify-between gap-4">
                 <div>
-                    <p class="text-sm font-medium text-slate-500">Active Products</p>
+                    <p class="text-sm font-medium text-slate-500">Active Supplies</p>
                     <p class="mt-3 text-3xl font-bold tracking-tight text-slate-950">{{ $totalProducts }}</p>
                 </div>
                 <div class="rounded-xl bg-sky-50 p-3 text-sky-600">
@@ -33,7 +33,7 @@
         <a href="{{ route('products.index', ['status' => 'archived']) }}" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2">
             <div class="flex items-start justify-between gap-4">
                 <div>
-                    <p class="text-sm font-medium text-slate-500">Archived Products</p>
+                    <p class="text-sm font-medium text-slate-500">Archived Supplies</p>
                     <p class="mt-3 text-3xl font-bold tracking-tight text-slate-950">{{ $archivedProducts }}</p>
                     <p class="mt-1 text-xs font-medium text-slate-500">View archived items</p>
                 </div>
@@ -49,7 +49,7 @@
         <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
             <div class="flex items-start justify-between gap-4">
                 <div>
-                    <p class="text-sm font-medium text-slate-500">Total Categories</p>
+                    <p class="text-sm font-medium text-slate-500">Supply Categories</p>
                     <p class="mt-3 text-3xl font-bold tracking-tight text-slate-950">{{ $totalCategories }}</p>
                 </div>
                 <div class="rounded-xl bg-amber-50 p-3 text-amber-600">
@@ -63,7 +63,7 @@
         <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
             <div class="flex items-start justify-between gap-4">
                 <div>
-                    <p class="text-sm font-medium text-slate-500">Total Stock</p>
+                    <p class="text-sm font-medium text-slate-500">Remaining Inventory</p>
                     <p class="mt-3 text-3xl font-bold tracking-tight text-slate-950">{{ $totalQuantity }}</p>
                 </div>
                 <div class="rounded-xl bg-emerald-50 p-3 text-emerald-600">
@@ -91,7 +91,7 @@
         <div class="rounded-2xl border border-amber-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
             <div class="flex items-start justify-between gap-4">
                 <div>
-                    <p class="text-sm font-medium text-slate-500">Low Stock</p>
+                    <p class="text-sm font-medium text-slate-500">Low Stock Supplies</p>
                     <p class="mt-3 text-3xl font-bold tracking-tight text-amber-600">{{ $lowStockProducts }}</p>
                 </div>
                 <div class="rounded-xl bg-amber-50 p-3 text-amber-600">
@@ -105,7 +105,7 @@
         <div class="rounded-2xl border border-rose-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
             <div class="flex items-start justify-between gap-4">
                 <div>
-                    <p class="text-sm font-medium text-slate-500">Out of Stock</p>
+                    <p class="text-sm font-medium text-slate-500">Out of Stock Supplies</p>
                     <p class="mt-3 text-3xl font-bold tracking-tight text-rose-600">{{ $outOfStockProducts }}</p>
                 </div>
                 <div class="rounded-xl bg-rose-50 p-3 text-rose-600">
@@ -120,12 +120,12 @@
     <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="flex flex-col gap-4 border-b border-slate-200 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <div>
-                <h2 class="text-lg font-bold text-slate-950">Recent Products</h2>
-                <p class="mt-1 text-sm text-slate-500">The latest items added to your inventory.</p>
+                <h2 class="text-lg font-bold text-slate-950">Recent Supplies</h2>
+                <p class="mt-1 text-sm text-slate-500">Review recent supplies and their current quantities.</p>
             </div>
             <div class="flex flex-col gap-2 sm:flex-row">
                 <a href="{{ route('products.index') }}" class="inline-flex items-center justify-center rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2">
-                    View All Products
+                    View All Supplies
                 </a>
                 @if (auth()->user()->isAdmin())
                 <button
@@ -134,7 +134,7 @@
                     data-modal-open="addProductModal"
                     class="inline-flex w-fit items-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-sky-600/20 transition hover:bg-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2">
                     <svg aria-hidden="true" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m-7-7h14" /></svg>
-                    Add Product
+                    Add Supply
                 </button>
                 @endif
             </div>
@@ -145,9 +145,9 @@
             <table class="min-w-full divide-y divide-slate-200">
                 <thead class="bg-slate-50">
                     <tr>
-                        <th scope="col" class="whitespace-nowrap px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 sm:px-6">Product Name</th>
+                        <th scope="col" class="whitespace-nowrap px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 sm:px-6">Supply Name</th>
                         <th scope="col" class="whitespace-nowrap px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">SKU</th>
-                        <th scope="col" class="whitespace-nowrap px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Category</th>
+                        <th scope="col" class="whitespace-nowrap px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Supply Category</th>
                         <th scope="col" class="whitespace-nowrap px-5 py-3.5 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">Quantity</th>
                         <th scope="col" class="whitespace-nowrap px-5 py-3.5 text-right text-xs font-semibold uppercase tracking-wider text-slate-500 sm:px-6">Price</th>
                     </tr>
@@ -172,7 +172,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M20 7.5 12 3 4 7.5m16 0v9L12 21l-8-4.5v-9m16 0-8 4.5m-8-4.5 8 4.5m0 0V21" />
                 </svg>
             </div>
-            <p class="mt-4 text-sm font-medium text-slate-600">No products found.</p>
+            <p class="mt-4 text-sm font-medium text-slate-600">No supplies found.</p>
         </div>
         @endif
     </section>
@@ -190,11 +190,11 @@
         <div class="flex items-center justify-between border-b border-slate-200 px-6 py-5">
             <div>
                 <h2 class="text-xl font-bold text-slate-900">
-                    Add Product
+                    Add Supply
                 </h2>
 
                 <p class="mt-1 text-sm text-slate-500">
-                    Add a new product to your inventory.
+                    Add a new supply to your company inventory.
                 </p>
             </div>
 
@@ -223,7 +223,7 @@
                     <label
                         class="mb-2 block text-sm font-semibold text-slate-700"
                         for="modal_name">
-                        Product Name
+                        Supply Name
                     </label>
 
                     <input
@@ -246,14 +246,14 @@
                     <label
                         class="mb-2 block text-sm font-semibold text-slate-700"
                         for="modal_category_id">
-                        Category
+                        Supply Category
                     </label>
 
                     <select
                         class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 shadow-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100"
                         name="category_id"
                         id="modal_category_id">
-                        <option value="">Select Category</option>
+                        <option value="">Select Supply Category</option>
 
                         @foreach($categories as $category)
                         <option
@@ -381,7 +381,7 @@
                     <button
                         type="submit"
                         class="rounded-xl bg-sky-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2">
-                        Add Product
+                        Add Supply
                     </button>
 
                 </div>
