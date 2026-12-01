@@ -1,6 +1,8 @@
 
 @extends('layouts.app')
 
+@php($status = $status ?? null)
+
 @section('content')
 <div class="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
     <div>
