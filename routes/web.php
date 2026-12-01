@@ -52,6 +52,7 @@ Route::middleware('guest')->group(function () {
         ->name('login.submit');
 
     Route::get('/login', [AuthController::class, 'showLogin'])
+        ->middleware('throttle:10,1')
         ->name('login');
 });
 Route::middleware(['auth', EnsureUserIsActive::class])->group(function () {

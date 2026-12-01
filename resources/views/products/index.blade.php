@@ -190,7 +190,7 @@
                 <th scope="col" class="whitespace-nowrap px-4 py-3.5 font-semibold">Supply</th>
                 <th scope="col" class="whitespace-nowrap px-4 py-3.5 font-semibold">SKU</th>
                 <th scope="col" class="whitespace-nowrap px-4 py-3.5 font-semibold">Quantity</th>
-                <th scope="col" class="whitespace-nowrap px-4 py-3.5 text-right font-semibold">Price</th>
+                <th scope="col" class="whitespace-nowrap px-4 py-3.5 text-right font-semibold">Unit Cost</th>
                 <th scope="col" class="whitespace-nowrap px-4 py-3.5 font-semibold">Reorder Level</th>
                 <th scope="col" class="whitespace-nowrap px-4 py-3.5 font-semibold">Status</th>
                 <th scope="col" class="whitespace-nowrap px-4 py-3.5 font-semibold">Actions</th>
