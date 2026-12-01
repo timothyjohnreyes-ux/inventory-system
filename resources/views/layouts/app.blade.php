@@ -3,6 +3,7 @@ $currentSection = match (true) {
 request()->routeIs('dashboard') => 'Dashboard',
 request()->routeIs('products.*') => 'Supplies',
 request()->routeIs('categories.*') => 'Supply Categories',
+request()->routeIs('departments.*') => 'Departments',
 request()->routeIs('stock-transactions.*') => 'Supplies Movement History',
 request()->routeIs('stock-adjustments.*') => 'Inventory Adjustments',
 request()->routeIs('activity-logs.*') => 'Activity Log',
@@ -129,6 +130,13 @@ default => 'Inventory',
                     </svg>
                     User Management
                 </a>
+
+                <a href="{{ route('departments.index') }}" @class([ 'group flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2', 'bg-sky-600 text-white shadow-sm shadow-sky-600/20' => request()->routeIs('departments.*'), 'text-slate-600 hover:bg-slate-100 hover:text-slate-950' => ! request()->routeIs('departments.*') ]) @if (request()->routeIs('departments.*')) aria-current="page" @endif>
+                    <svg aria-hidden="true" class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 21h18M5 21V7l8-4v18m0-12h6v12M8 9v.01M8 12v.01M8 15v.01M8 18v.01M16 13v.01M16 16v.01M16 19v.01" />
+                    </svg>
+                    Departments
+                </a>
                 @endif
 
 
@@ -147,7 +155,7 @@ default => 'Inventory',
             <div class="hidden border-t border-slate-100 p-5 lg:block">
                 <div class="rounded-2xl bg-slate-50 p-4">
                     <p class="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">Supplies Management</p>
-                    <p class="mt-2 text-xs leading-5 text-slate-500">Manage company supplies, supply categories, and recent inventory movements.</p>
+                    <p class="mt-2 text-xs leading-5 text-slate-500">Manage company supplies, categories, departments, and recent inventory movements.</p>
                 </div>
 
 

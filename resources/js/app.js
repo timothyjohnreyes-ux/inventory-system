@@ -217,7 +217,7 @@ if (categoryFiltersForm) {
     });
 }
 
-const setupLiveFilters = ({ formId, searchName, resultBodyId, paginationId, resultCountId, additionalResultCountIds = [], filterNames = [] }) => {
+const setupLiveFilters = ({ formId, searchName, resultBodyId, paginationId, resultCountId, additionalResultCountIds = [], filterNames = [], filterDefaults = {} }) => {
     const form = document.getElementById(formId);
 
     if (!form) {
@@ -294,7 +294,7 @@ const setupLiveFilters = ({ formId, searchName, resultBodyId, paginationId, resu
         const url = new URL(form.action, window.location.origin);
 
         new FormData(form).forEach((value, key) => {
-            if (value) {
+            if (value && value !== filterDefaults[key]) {
                 url.searchParams.set(key, value);
             } else {
                 url.searchParams.delete(key);
@@ -328,7 +328,7 @@ const setupLiveFilters = ({ formId, searchName, resultBodyId, paginationId, resu
         }
 
         filterControls.forEach((control) => {
-            control.value = url.searchParams.get(control.name) ?? '';
+            control.value = url.searchParams.get(control.name) ?? filterDefaults[control.name] ?? '';
         });
 
         updateDateConstraints();
@@ -364,6 +364,17 @@ setupLiveFilters({
     resultCountId: 'user-result-count',
     additionalResultCountIds: ['users-total-count', 'active-user-filters'],
     filterNames: ['role', 'status'],
+});
+
+setupLiveFilters({
+    formId: 'department-filters-form',
+    searchName: 'search',
+    resultBodyId: 'department-results-body',
+    paginationId: 'department-pagination',
+    resultCountId: 'department-result-count',
+    additionalResultCountIds: ['departments-total-count', 'active-department-filters'],
+    filterNames: ['sort'],
+    filterDefaults: { sort: 'newest' },
 });
 
 setupLiveFilters({

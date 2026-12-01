@@ -5,6 +5,7 @@ use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\PasswordResetOtpController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\StockAdjustmentController;
@@ -89,6 +90,16 @@ Route::middleware(['auth', EnsureUserIsActive::class])->group(function () {
         // User Management - Admin only
         Route::resource('users', UserController::class)
             ->except(['show', 'destroy']);
+
+        // Department Management - Admin only
+        Route::resource('departments', DepartmentController::class)
+            ->only(['index', 'store', 'update']);
+
+        Route::patch('/departments/{department}/toggle-status', [
+            DepartmentController::class,
+            'toggleStatus',
+        ])->name('departments.toggle-status');
+
     });
 
     // Dashboard - All authenticated users
