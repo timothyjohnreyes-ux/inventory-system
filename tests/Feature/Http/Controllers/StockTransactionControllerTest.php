@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Http\Controllers;
 
+use App\Models\Department;
 use App\Models\Product;
 use App\Models\StockTransaction;
 use App\Models\User;
@@ -12,6 +13,55 @@ use Tests\TestCase;
 class StockTransactionControllerTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_index_filters_transactions_by_department(): void
+    {
+        $admin = User::factory()->create([
+            'role' => User::ROLE_ADMIN,
+            'is_active' => true,
+        ]);
+        $product = Product::factory()->create();
+        $operations = Department::create([
+            'name' => 'Operations',
+            'code' => 'OPS',
+            'is_active' => true,
+        ]);
+        $humanResources = Department::create([
+            'name' => 'Human Resources',
+            'code' => 'HR',
+            'is_active' => true,
+        ]);
+
+        StockTransaction::create([
+            'product_id' => $product->id,
+            'user_id' => $admin->id,
+            'department_id' => $operations->id,
+            'type' => 'out',
+            'quantity' => 3,
+            'remarks' => 'Issued to Operations',
+        ]);
+        StockTransaction::create([
+            'product_id' => $product->id,
+            'user_id' => $admin->id,
+            'department_id' => $humanResources->id,
+            'type' => 'out',
+            'quantity' => 2,
+            'remarks' => 'Issued to Human Resources',
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->get(route('stock-transactions.index', [
+                'department_id' => $operations->id,
+                'search' => 'Issued to',
+            ]));
+
+        $response->assertOk()
+            ->assertSeeText('Department: Operations')
+            ->assertSeeText('Issued to Operations')
+            ->assertDontSeeText('Issued to Human Resources')
+            ->assertSee('department_id='.$operations->id, false)
+            ->assertSee('search=Issued', false);
+    }
 
     public static function regularMovementTypes(): array
     {

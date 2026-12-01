@@ -63,7 +63,7 @@ class StockTransactionController extends Controller
                 if ($availableStock < $quantity) {
                     throw ValidationException::withMessages([
                         'quantity' => 'Insufficient available stock. Available quantity: '
-                            . $availableStock,
+                            .$availableStock,
                     ]);
                 }
 
@@ -76,7 +76,7 @@ class StockTransactionController extends Controller
             $transactionRemarks = $validated['remarks'] ?? null;
 
             if ($department) {
-                $transactionRemarks = 'Issued to ' . $department->name;
+                $transactionRemarks = 'Issued to '.$department->name;
             }
 
             StockTransaction::create([
@@ -145,6 +145,20 @@ class StockTransactionController extends Controller
             })
             ->orderBy('name')
             ->get(['id', 'name']);
+
+        $departments = Department::query()
+            ->orderBy('name')
+            ->get(['id', 'name']);
+
+        $departmentId = $request->integer('department_id') ?: null;
+
+        if (
+            $departmentId &&
+            ! Department::whereKey($departmentId)->exists()
+        ) {
+            $departmentId = null;
+        }
+
         $dateRules = [
             'start_date' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
             'end_date' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
@@ -189,6 +203,8 @@ class StockTransactionController extends Controller
                         $query->whereNull('remarks')
                             ->orWhere('remarks', 'not like', 'Stock adjustment #%');
                     });
+            })->when($departmentId, function ($query) use ($departmentId) {
+                $query->where('department_id', $departmentId);
             })
             ->when($userIdFilter === 'unassigned', function ($query) {
                 $query->whereNull('user_id');
@@ -211,6 +227,8 @@ class StockTransactionController extends Controller
             'search',
             'type',
             'users',
+            'departments',
+            'departmentId',
             'userIdFilter',
             'startDate',
             'endDate'

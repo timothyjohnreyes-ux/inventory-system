@@ -343,7 +343,7 @@ setupLiveFilters({
     paginationId: 'stock-pagination',
     resultCountId: 'stock-result-count',
     additionalResultCountIds: ['active-stock-filters'],
-    filterNames: ['type', 'user_id', 'start_date', 'end_date'],
+    filterNames: ['type', 'department_id', 'user_id', 'start_date', 'end_date'],
 });
 
 setupLiveFilters({
