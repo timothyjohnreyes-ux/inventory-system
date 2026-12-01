@@ -24,7 +24,7 @@
         </div>
         <span id="department-result-count" class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">{{ number_format($departments->total()) }} {{ \Illuminate\Support\Str::plural('department', $departments->total()) }}</span>
     </div>
-    <form id="department-filters-form" action="{{ route('departments.index') }}" method="GET" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(12rem,0.45fr)_auto] sm:items-end">
+    <form id="department-filters-form" action="{{ route('departments.index') }}" method="GET" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(12rem,0.4fr)_minmax(12rem,0.4fr)] sm:items-end">
         <div>
             <label for="department-search" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Search</label>
             <input id="department-search" type="search" name="search" value="{{ $search }}" placeholder="Name, code, or description" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
@@ -38,22 +38,35 @@
                 <option value="name_desc" @selected($sort === 'name_desc')>Name: Z-A</option>
             </select>
         </div>
+        <div>
+            <label for="department-status" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Status</label>
+            <select id="department-status" name="status" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-700 shadow-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
+                <option value="" @selected($status === null)>All statuses</option>
+                <option value="active" @selected($status === 'active')>Active</option>
+                <option value="inactive" @selected($status === 'inactive')>Inactive</option>
+            </select>
+        </div>
     </form>
 </section>
 
 <div id="active-department-filters">
-@if (filled($search) || $sort !== 'newest')
+@if (filled($search) || $sort !== 'newest' || filled($status))
 <div class="mb-4 flex flex-wrap items-center gap-2" aria-label="Active filters">
     <span class="text-sm font-medium text-slate-500">Active filters:</span>
     @if (filled($search))
-    <a href="{{ route('departments.index', array_filter(['sort' => $sort !== 'newest' ? $sort : null])) }}" class="inline-flex items-center gap-2 rounded-full bg-sky-50 px-3 py-1.5 text-sm font-medium text-sky-800 ring-1 ring-inset ring-sky-200 hover:bg-sky-100">
+    <a href="{{ route('departments.index', array_filter(['sort' => $sort !== 'newest' ? $sort : null, 'status' => $status])) }}" class="inline-flex items-center gap-2 rounded-full bg-sky-50 px-3 py-1.5 text-sm font-medium text-sky-800 ring-1 ring-inset ring-sky-200 hover:bg-sky-100">
         Search: {{ $search }} <span aria-hidden="true" class="text-sky-600">&times;</span>
     </a>
     @endif
     @if ($sort !== 'newest')
     @php($sortLabels = ['oldest' => 'Oldest first', 'name_asc' => 'Name: A-Z', 'name_desc' => 'Name: Z-A'])
-    <a href="{{ route('departments.index', filled($search) ? ['search' => $search] : []) }}" class="inline-flex items-center gap-2 rounded-full bg-violet-50 px-3 py-1.5 text-sm font-medium text-violet-800 ring-1 ring-inset ring-violet-200 hover:bg-violet-100">
+    <a href="{{ route('departments.index', array_filter(['search' => $search, 'status' => $status], fn ($value) => filled($value))) }}" class="inline-flex items-center gap-2 rounded-full bg-violet-50 px-3 py-1.5 text-sm font-medium text-violet-800 ring-1 ring-inset ring-violet-200 hover:bg-violet-100">
         Sort: {{ $sortLabels[$sort] ?? $sort }} <span aria-hidden="true" class="text-violet-600">&times;</span>
+    </a>
+    @endif
+    @if (filled($status))
+    <a href="{{ route('departments.index', array_filter(['search' => $search, 'sort' => $sort !== 'newest' ? $sort : null], fn ($value) => filled($value))) }}" class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium ring-1 ring-inset {{ $status === 'active' ? 'bg-emerald-50 text-emerald-800 ring-emerald-200 hover:bg-emerald-100' : 'bg-slate-100 text-slate-700 ring-slate-200 hover:bg-slate-200' }}">
+        Status: {{ ucfirst($status) }} <span aria-hidden="true" class="{{ $status === 'active' ? 'text-emerald-600' : 'text-slate-500' }}">&times;</span>
     </a>
     @endif
     <a href="{{ route('departments.index') }}" class="px-2 py-1.5 text-sm font-semibold text-slate-600 underline decoration-slate-300 underline-offset-4 hover:text-slate-900">Clear all</a>

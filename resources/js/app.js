@@ -373,7 +373,7 @@ setupLiveFilters({
     paginationId: 'department-pagination',
     resultCountId: 'department-result-count',
     additionalResultCountIds: ['departments-total-count', 'active-department-filters'],
-    filterNames: ['sort'],
+    filterNames: ['sort', 'status'],
     filterDefaults: { sort: 'newest' },
 });
 

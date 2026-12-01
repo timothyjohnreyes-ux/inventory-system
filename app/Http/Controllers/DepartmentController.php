@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Department;
 use App\Services\ActivityLogger;
-use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -17,6 +17,7 @@ class DepartmentController extends Controller
     public function index(Request $request): View
     {
         $search = $request->input('search');
+        $status = $request->input('status');
 
         $sortOptions = [
             'newest' => ['created_at', 'desc'],
@@ -35,6 +36,10 @@ class DepartmentController extends Controller
             $sort = 'newest';
         }
 
+        if (! is_string($status) || ! in_array($status, ['active', 'inactive'], true)) {
+            $status = null;
+        }
+
         $departments = Department::query()
             ->when($search, function ($query, $search) {
                 $query->where(function ($query) use ($search) {
@@ -42,6 +47,9 @@ class DepartmentController extends Controller
                         ->orWhere('code', 'like', "%{$search}%")
                         ->orWhere('description', 'like', "%{$search}%");
                 });
+            })
+            ->when($status !== null, function ($query) use ($status) {
+                $query->where('is_active', $status === 'active');
             })
             ->orderBy($sortOptions[$sort][0], $sortOptions[$sort][1])
             ->orderBy('id', $sortOptions[$sort][1])
@@ -51,7 +59,8 @@ class DepartmentController extends Controller
         return view('departments.index', compact(
             'departments',
             'search',
-            'sort'
+            'sort',
+            'status'
         ));
     }
 
@@ -105,17 +114,20 @@ class DepartmentController extends Controller
 
         $department->fill($validated);
 
-        if ($department->isDirty()) {
-            $department->save();
-
-            ActivityLogger::log(
-                'updated',
-                "Department: {$department->name} ({$department->code}) was updated.",
-                'Department',
-                $request->user()->name
-            );
+        if (! $department->isDirty()) {
+            return redirect()
+                ->route('departments.index')
+                ->with('info', 'No changes were made to the department.');
         }
 
+        $department->save();
+
+        ActivityLogger::log(
+            'updated',
+            "Department: {$department->name} ({$department->code}) was updated.",
+            'Department',
+            $request->user()->name
+        );
 
         return redirect()
             ->route('departments.index')
@@ -134,7 +146,6 @@ class DepartmentController extends Controller
         $action = $department->is_active
             ? 'activated'
             : 'deactivated';
-
 
         ActivityLogger::log(
             $action,

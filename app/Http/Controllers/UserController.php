@@ -187,14 +187,22 @@ class UserController extends Controller
 
         $shouldInvalidateSessions = ! $validated['is_active'] || $validated['role'] !== $user->role;
 
-        $user->name = $validated['name'];
-        $user->email = $validated['email'];
-        $user->role = $validated['role'];
-        $user->is_active = $validated['is_active'];
+        $user->fill([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'role' => $validated['role'],
+            'is_active' => $validated['is_active'],
+        ]);
 
         // Only update password when Admin provides a new one.
-        if (! empty($validated['password'])) {
+        if (! empty($validated['password'] ?? null)) {
             $user->password = $validated['password'];
+        }
+
+        if (! $user->isDirty()) {
+            return redirect()
+                ->route('users.index')
+                ->with('info', 'No changes were made to the user.');
         }
 
         $user->save();
