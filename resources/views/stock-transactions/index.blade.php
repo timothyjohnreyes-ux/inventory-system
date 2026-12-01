@@ -35,6 +35,7 @@
                 <option value="">All movements</option>
                 <option value="in" @selected($type === 'in')>Receive Supplies</option>
                 <option value="out" @selected($type === 'out')>Issue Supplies</option>
+                <option value="adjusted" @selected($type === 'adjusted')>Stock Adjusted</option>
             </select>
         </div>
         <div>
@@ -42,9 +43,9 @@
             <select name="user_id" id="stock-user" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-700 shadow-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
                 <option value="">All users</option>
                 @foreach ($users as $transactionUser)
-                <option value="{{ $transactionUser->id }}" @selected((string) $userIdFilter === (string) $transactionUser->id)>{{ $transactionUser->name }}</option>
+                <option value="{{ $transactionUser->id }}" @selected((string) $userIdFilter===(string) $transactionUser->id)>{{ $transactionUser->name }}</option>
                 @endforeach
-                <option value="unassigned" @selected($userIdFilter === 'unassigned')>Unassigned / legacy</option>
+                <option value="unassigned" @selected($userIdFilter==='unassigned' )>Unassigned / legacy</option>
             </select>
         </div>
         <div>
@@ -72,7 +73,7 @@
         @endif
         @if (filled($type))
         <a href="{{ route('stock-transactions.index', array_filter(['search' => $search, 'user_id' => $userIdFilter, 'start_date' => $startDate, 'end_date' => $endDate])) }}" class="inline-flex items-center gap-2 rounded-full bg-violet-50 px-3 py-1.5 text-sm font-medium text-violet-800 ring-1 ring-inset ring-violet-200 hover:bg-violet-100">
-            Movement: {{ $type === 'in' ? 'Received' : 'Issued' }} <span aria-hidden="true" class="text-violet-600">&times;</span>
+            Movement: {{ $type === 'adjusted' ? 'Stock adjusted' : ($type === 'in' ? 'Received' : 'Issued') }} <span aria-hidden="true" class="text-violet-600">&times;</span>
         </a>
         @endif
         @if (filled($userIdFilter))
@@ -134,63 +135,92 @@
             </thead>
             <tbody id="stock-results-body" class="divide-y divide-slate-100 bg-white">
                 @forelse ($transactions as $transaction)
-                    <tr class="transition-colors hover:bg-sky-50/50">
-                        <td class="overflow-hidden px-1 py-2 sm:px-2 sm:py-3.5">
-                            <span class="font-mono text-[10px] font-semibold text-slate-600 sm:text-xs">#{{ $transaction->id }}</span>
-                        </td>
-                        <td class="overflow-hidden px-1 py-2 font-semibold text-slate-900 sm:px-2 sm:py-3.5" title="{{ $transaction->product?->name ?? 'Supply unavailable' }}">
-                            <span class="block truncate">{{ $transaction->product?->name ?? 'Supply unavailable' }}</span>
-                        </td>
-                        <td class="overflow-hidden px-1 py-2 font-mono text-[10px] text-slate-500 sm:px-2 sm:py-3.5 sm:text-xs" title="{{ $transaction->product?->sku ?? 'N/A' }}">
-                            <span class="block truncate">{{ $transaction->product?->sku ?? 'N/A' }}</span>
-                        </td>
-                        <td class="overflow-hidden px-1 py-2 sm:px-2 sm:py-3.5">
-                            @if ($transaction->type === 'in')
-                                <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-1 py-1 text-[10px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200 sm:gap-1.5 sm:px-2.5 sm:text-xs">
-                                    <svg aria-hidden="true" class="h-3 w-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m-7-7h14" /></svg>
-                                    <span class="sm:hidden">In</span><span class="hidden sm:inline">Received</span>
-                                </span>
+                <tr class="transition-colors hover:bg-sky-50/50">
+                    <td class="overflow-hidden px-1 py-2 sm:px-2 sm:py-3.5">
+                        <span class="font-mono text-[10px] font-semibold text-slate-600 sm:text-xs">#{{ $transaction->id }}</span>
+                    </td>
+                    <td class="overflow-hidden px-1 py-2 font-semibold text-slate-900 sm:px-2 sm:py-3.5" title="{{ $transaction->product?->name ?? 'Supply unavailable' }}">
+                        <span class="block truncate">{{ $transaction->product?->name ?? 'Supply unavailable' }}</span>
+                    </td>
+                    <td class="overflow-hidden px-1 py-2 font-mono text-[10px] text-slate-500 sm:px-2 sm:py-3.5 sm:text-xs" title="{{ $transaction->product?->sku ?? 'N/A' }}">
+                        <span class="block truncate">{{ $transaction->product?->sku ?? 'N/A' }}</span>
+                    </td>
+
+                    <td class="overflow-hidden px-1 py-2 sm:px-2 sm:py-3.5">
+
+                        @if (str_starts_with((string) $transaction->remarks, 'Stock adjustment #'))
+
+                        {{-- Stock Adjustment --}}
+                        <span class="inline-flex items-center gap-1 rounded-full bg-blue-50 px-1 py-1 text-[10px] font-semibold text-blue-700 ring-1 ring-inset ring-blue-200 sm:gap-1.5 sm:px-2.5 sm:text-xs">
+                            <svg aria-hidden="true" class="h-3 w-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m-7-7h14" />
+                            </svg>
+                            <span class="sm:hidden">Adj.</span>
+                            <span class="hidden sm:inline">Adjusted</span>
+                        </span>
+
+                        @elseif ($transaction->type === 'in')
+
+                        {{-- Stock In --}}
+                        <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-1 py-1 text-[10px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200 sm:gap-1.5 sm:px-2.5 sm:text-xs">
+                            <svg aria-hidden="true" class="h-3 w-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m-7-7h14" />
+                            </svg>
+                            <span class="sm:hidden">In</span>
+                            <span class="hidden sm:inline">Received</span>
+                        </span>
+
+                        @else
+
+                        {{-- Regular Stock Out --}}
+                        <span class="inline-flex items-center gap-1 rounded-full bg-orange-50 px-1 py-1 text-[10px] font-semibold text-orange-700 ring-1 ring-inset ring-orange-200 sm:gap-1.5 sm:px-2.5 sm:text-xs">
+                            <svg aria-hidden="true" class="h-3 w-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14" />
+                            </svg>
+                            <span class="sm:hidden">Out</span>
+                            <span class="hidden sm:inline">Issued</span>
+                        </span>
+
+                        @endif
+
+                    </td>
+                    
+                    <td class="overflow-hidden px-1 py-2 text-slate-600 sm:px-2 sm:py-3.5" title="{{ $transaction->user?->name ?? 'Unassigned / legacy transaction' }}">
+                        <span class="block truncate">{{ $transaction->user?->name ?? 'Unknown user' }}</span>
+                    </td>
+                    <td class="overflow-hidden px-1 py-2 text-right font-bold text-[10px] sm:px-2 sm:py-3.5 sm:text-sm {{ $transaction->type === 'in' ? 'text-emerald-700' : 'text-orange-700' }}">
+                        @if ($transaction->type === 'in')
+                        +{{ number_format($transaction->quantity) }}
+                        @else
+                        &minus;{{ number_format($transaction->quantity) }}
+                        @endif
+                    </td>
+                    <td class="overflow-hidden px-1 py-2 text-slate-600 sm:px-2 sm:py-3.5" title="{{ $transaction->remarks ?? '' }}">
+                        <span class="block truncate">
+                            @if (filled($transaction->remarks))
+                            {{ $transaction->remarks }}
                             @else
-                                <span class="inline-flex items-center gap-1 rounded-full bg-orange-50 px-1 py-1 text-[10px] font-semibold text-orange-700 ring-1 ring-inset ring-orange-200 sm:gap-1.5 sm:px-2.5 sm:text-xs">
-                                    <svg aria-hidden="true" class="h-3 w-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14" /></svg>
-                                    <span class="sm:hidden">Out</span><span class="hidden sm:inline">Issued</span>
-                                </span>
+                            &mdash;
                             @endif
-                        </td>
-                        <td class="overflow-hidden px-1 py-2 text-slate-600 sm:px-2 sm:py-3.5" title="{{ $transaction->user?->name ?? 'Unassigned / legacy transaction' }}">
-                            <span class="block truncate">{{ $transaction->user?->name ?? 'Unknown user' }}</span>
-                        </td>
-                        <td class="overflow-hidden px-1 py-2 text-right font-bold text-[10px] sm:px-2 sm:py-3.5 sm:text-sm {{ $transaction->type === 'in' ? 'text-emerald-700' : 'text-orange-700' }}">
-                            @if ($transaction->type === 'in')
-                                +{{ number_format($transaction->quantity) }}
-                            @else
-                                &minus;{{ number_format($transaction->quantity) }}
-                            @endif
-                        </td>
-                        <td class="overflow-hidden px-1 py-2 text-slate-600 sm:px-2 sm:py-3.5" title="{{ $transaction->remarks ?? '' }}">
-                            <span class="block truncate">
-                                @if (filled($transaction->remarks))
-                                    {{ $transaction->remarks }}
-                                @else
-                                    &mdash;
-                                @endif
-                            </span>
-                        </td>
-                        <td class="px-1 py-2 text-[10px] sm:px-2 sm:py-3.5 sm:text-xs">
-                            <span class="block font-medium leading-tight text-slate-700">{{ $transaction->created_at->format('M d, Y') }}</span>
-                            <span class="mt-0.5 block leading-tight text-slate-400">{{ $transaction->created_at->format('h:i A') }}</span>
-                        </td>
-                    </tr>
+                        </span>
+                    </td>
+                    <td class="px-1 py-2 text-[10px] sm:px-2 sm:py-3.5 sm:text-xs">
+                        <span class="block font-medium leading-tight text-slate-700">{{ $transaction->created_at->format('M d, Y') }}</span>
+                        <span class="mt-0.5 block leading-tight text-slate-400">{{ $transaction->created_at->format('h:i A') }}</span>
+                    </td>
+                </tr>
                 @empty
-                    <tr>
-                        <td colspan="8" class="px-6 py-16 text-center">
-                            <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
-                                <svg aria-hidden="true" class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6.75A2.75 2.75 0 0 1 6.75 4h10.5A2.75 2.75 0 0 1 20 6.75v10.5A2.75 2.75 0 0 1 17.25 20H6.75A2.75 2.75 0 0 1 4 17.25V6.75ZM8 8h8m-8 4h8m-8 4h4" /></svg>
-                            </div>
-                            <p class="mt-4 text-base font-semibold text-slate-900">No supply movements yet</p>
-                            <p class="mt-1 text-sm text-slate-500">Receipts and supplies issued to departments will appear here.</p>
-                        </td>
-                    </tr>
+                <tr>
+                    <td colspan="8" class="px-6 py-16 text-center">
+                        <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                            <svg aria-hidden="true" class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6.75A2.75 2.75 0 0 1 6.75 4h10.5A2.75 2.75 0 0 1 20 6.75v10.5A2.75 2.75 0 0 1 17.25 20H6.75A2.75 2.75 0 0 1 4 17.25V6.75ZM8 8h8m-8 4h8m-8 4h4" />
+                            </svg>
+                        </div>
+                        <p class="mt-4 text-base font-semibold text-slate-900">No supply movements yet</p>
+                        <p class="mt-1 text-sm text-slate-500">Receipts and supplies issued to departments will appear here.</p>
+                    </td>
+                </tr>
                 @endforelse
             </tbody>
         </table>

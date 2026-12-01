@@ -147,13 +147,13 @@
         @endif
         @if ($sort !== 'newest')
         @php($sortLabels = [
-            'oldest' => 'Oldest first',
-            'name_asc' => 'Name: A-Z',
-            'name_desc' => 'Name: Z-A',
-            'quantity_asc' => 'Quantity: Low to high',
-            'quantity_desc' => 'Quantity: High to low',
-            'price_asc' => 'Price: Low to high',
-            'price_desc' => 'Price: High to low',
+        'oldest' => 'Oldest first',
+        'name_asc' => 'Name: A-Z',
+        'name_desc' => 'Name: Z-A',
+        'quantity_asc' => 'Quantity: Low to high',
+        'quantity_desc' => 'Quantity: High to low',
+        'price_asc' => 'Price: Low to high',
+        'price_desc' => 'Price: High to low',
         ])
         <a href="{{ route('products.index', array_filter(['search' => $search, 'category_id' => $categoryId, 'status' => $status, 'stock_status' => in_array($stockStatus, ['low_stock', 'out_of_stock'], true) ? $stockStatus : null])) }}" class="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1.5 text-sm font-medium text-slate-700 ring-1 ring-inset ring-slate-200 hover:bg-slate-200">
             Sort: {{ $sortLabels[$sort] ?? $sort }} <span aria-hidden="true" class="text-slate-500">&times;</span>
@@ -464,16 +464,60 @@
 
             <div>
                 <label for="stock_out_quantity" class="mb-2 block text-sm font-semibold text-slate-700">Quantity to remove</label>
-                <input id="stock_out_quantity" name="quantity" type="number" min="1" max="{{ old('form_type') === 'stock_transaction' && old('type') === 'out' ? old('current_stock') : '' }}"required value="{{ old('form_type') === 'stock_transaction' && old('type') === 'out' ? old('quantity') : '' }}" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
+                <input id="stock_out_quantity" name="quantity" type="number" min="1" max="{{ old('form_type') === 'stock_transaction' && old('type') === 'out' ? old('current_stock') : '' }}" required value="{{ old('form_type') === 'stock_transaction' && old('type') === 'out' ? old('quantity') : '' }}" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
                 @if (old('form_type') === 'stock_transaction' && old('type') === 'out')
                 @error('quantity') <p class="mt-2 text-sm font-medium text-rose-600">{{ $message }}</p> @enderror
                 @endif
             </div>
 
+
+            {{-- Department Selection --}}
+            <div>
+                <label for="stock_out_department" class="mb-2 block text-sm font-semibold text-slate-700">
+                    Receiving Department
+                </label>
+
+                <select
+                    id="stock_out_department"
+                    name="department_id"
+                    required
+                    onchange="document.getElementById('stock_out_remarks').value = this.value ? 'Issued to ' + this.options[this.selectedIndex].text : ''" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
+                    <option value="">Select Department</option>
+
+                    @foreach ($departments as $department)
+                    <option
+                        value="{{ $department->id }}"
+                        @selected(
+                        old('form_type')==='stock_transaction'
+                        && old('type')==='out'
+                        && old('department_id')==$department->id
+                        )
+                        >
+                        {{ $department->name }}
+                    </option>
+                    @endforeach
+                </select>
+
+                @if (old('form_type') === 'stock_transaction' && old('type') === 'out')
+                @error('department_id')
+                <p class="mt-2 text-sm font-medium text-rose-600">
+                    {{ $message }}
+                </p>
+                @enderror
+                @endif
+            </div>
+
+
             <div>
                 <label for="stock_out_remarks" class="mb-2 block text-sm font-semibold text-slate-700">Remarks <span class="font-normal text-slate-400">(optional)</span></label>
-                <textarea id="stock_out_remarks" name="remarks" maxlength="1000" rows="3" placeholder="Add a note about this transaction" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-100">{{ old('form_type') === 'stock_transaction' && old('type') === 'out' ? old('remarks') : '' }}</textarea>
-                @if (old('form_type') === 'stock_transaction' && old('type') === 'out')
+                <textarea
+                    id="stock_out_remarks"
+                    name="remarks"
+                    maxlength="1000"
+                    rows="3"
+                    readonly
+                    placeholder="Automatically filled based on selected department"
+                    class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 shadow-sm outline-none">{{ old('form_type') === 'stock_transaction' && old('type') === 'out' ? old('remarks') : '' }}</textarea> @if (old('form_type') === 'stock_transaction' && old('type') === 'out')
                 @error('remarks') <p class="mt-2 text-sm font-medium text-rose-600">{{ $message }}</p> @enderror
                 @endif
             </div>

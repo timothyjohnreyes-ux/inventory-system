@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Department;
 use App\Models\Product;
 use App\Models\StockTransaction;
 use App\Models\User;
@@ -22,6 +23,13 @@ class StockTransactionController extends Controller
             'product_id' => ['required', 'exists:products,id'],
             'type' => ['required', Rule::in(['in', 'out'])],
             'quantity' => ['required', 'integer', 'min:1'],
+            'department_id' => [
+                'nullable',
+                'required_if:type,out',
+                'integer',
+                Rule::exists('departments', 'id')
+                    ->where('is_active', true),
+            ],
             'remarks' => ['nullable', 'string', 'max:1000'],
         ]);
 
@@ -32,6 +40,14 @@ class StockTransactionController extends Controller
                 ->firstOrFail();
 
             $quantity = (int) $validated['quantity'];
+
+            $department = null;
+
+            if ($validated['type'] === 'out') {
+                $department = Department::findOrFail(
+                    $validated['department_id']
+                );
+            }
 
             if ($validated['type'] === 'in' && ! $product->is_active) {
                 throw ValidationException::withMessages([
@@ -47,7 +63,7 @@ class StockTransactionController extends Controller
                 if ($availableStock < $quantity) {
                     throw ValidationException::withMessages([
                         'quantity' => 'Insufficient available stock. Available quantity: '
-                            .$availableStock,
+                            . $availableStock,
                     ]);
                 }
 
@@ -57,19 +73,29 @@ class StockTransactionController extends Controller
             }
 
             // Step 4: Save the transaction history
+            $transactionRemarks = $validated['remarks'] ?? null;
+
+            if ($department) {
+                $transactionRemarks = 'Issued to ' . $department->name;
+            }
+
             StockTransaction::create([
                 'product_id' => $product->id,
                 'user_id' => $request->user()->id,
+                'department_id' => $department?->id,
                 'type' => $validated['type'],
                 'quantity' => $quantity,
-                'remarks' => $validated['remarks'] ?? null,
+                'remarks' => $transactionRemarks,
             ]);
 
             $action = $validated['type'] === 'in' ? 'stock_in' : 'stock_out';
             $label = $validated['type'] === 'in' ? 'Stock In' : 'Stock Out';
-            $remarks = ! empty($validated['remarks'])
-                ? " Remarks: {$validated['remarks']}"
-                : '';
+
+            $remarks = $department
+                ? " Department: {$department->name}."
+                : (! empty($validated['remarks'])
+                    ? " Remarks: {$validated['remarks']}"
+                    : '');
 
             ActivityLogger::log(
                 $action,
@@ -77,7 +103,6 @@ class StockTransactionController extends Controller
                 'Stock',
                 $request->user()->name
             );
-
         });
 
         // Step 5: Return a success message
@@ -137,7 +162,7 @@ class StockTransactionController extends Controller
             $search = null;
         }
 
-        if (! in_array($type, ['in', 'out'], true)) {
+        if (! in_array($type, ['in', 'out', 'adjusted'], true)) {
             $type = null;
         }
 
@@ -153,7 +178,17 @@ class StockTransactionController extends Controller
                 });
             })
             ->when($type, function ($query, $type) {
-                $query->where('type', $type);
+                if ($type === 'adjusted') {
+                    $query->where('remarks', 'like', 'Stock adjustment #%');
+
+                    return;
+                }
+
+                $query->where('type', $type)
+                    ->where(function ($query) {
+                        $query->whereNull('remarks')
+                            ->orWhere('remarks', 'not like', 'Stock adjustment #%');
+                    });
             })
             ->when($userIdFilter === 'unassigned', function ($query) {
                 $query->whereNull('user_id');

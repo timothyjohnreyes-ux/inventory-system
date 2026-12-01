@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\Department;
 use App\Models\Product;
 use App\Models\StockTransaction;
 use App\Services\ActivityLogger;
@@ -78,6 +79,10 @@ class ProductController extends Controller
 
         $categories = Category::all();
 
+        $departments = Department::where('is_active', true)
+            ->orderBy('name')
+            ->get();
+
         return view('products.index', compact(
             'products',
             'categories',
@@ -85,7 +90,9 @@ class ProductController extends Controller
             'categoryId',
             'status',
             'sort',
-            'stockStatus'
+            'stockStatus',
+            'departments'
+
         ));
     }
 
