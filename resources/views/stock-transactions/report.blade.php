@@ -37,9 +37,16 @@
     <div class="rounded-xl border bg-white p-6 sm:p-8">
 
         <div class="border-b pb-5 text-center">
-            <h2 class="text-xl font-bold uppercase">
-                Company Supplies Inventory System
-            </h2>
+            <div class="flex items-center justify-center gap-3">
+                <img
+                    src="{{ asset('images/Streamlined%20Business%20Operations%20Icon.png') }}"
+                    alt=""
+                    class="h-6 w-6 shrink-0 object-contain"
+                >
+                <h2 class="text-xl font-bold uppercase">
+                    Company Supplies Inventory System
+                </h2>
+            </div>
             <p class="mt-2 font-semibold text-slate-700">
                 Stock Movement Report
             </p>

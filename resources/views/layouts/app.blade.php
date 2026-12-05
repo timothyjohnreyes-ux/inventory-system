@@ -27,9 +27,11 @@ default => 'Inventory',
             <div class="flex items-center justify-between">
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-5 py-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-500 lg:px-6 lg:py-6">
                     <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-600 text-white shadow-sm shadow-sky-600/25">
-                        <svg aria-hidden="true" class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 0v9m8-4.5-8 4.5m-8-4.5 8 4.5m0 0V21" />
-                        </svg>
+                        <img
+                            src="{{ asset('images/Streamlined%20Business%20Operations%20Icon.png') }}"
+                            alt=""
+                            class="h-6 w-6 rounded object-contain"
+                        >
                     </span>
                     <span class="min-w-0">
                         <span class="block truncate text-lg font-bold tracking-tight text-slate-950">Company Supplies</span>

@@ -30,9 +30,15 @@ class ReportControllerTest extends TestCase
             ->assertOk()
             ->assertSeeText('Generate Report');
 
-        $this->actingAs($user)
+        $reportResponse = $this->actingAs($user)
             ->get(route('stock-transactions.report'))
             ->assertOk();
+
+        $this->assertSame(
+            2,
+            substr_count($reportResponse->getContent(), 'Streamlined%20Business%20Operations%20Icon.png')
+        );
+        $reportResponse->assertSeeText('Company Supplies Inventory System');
 
         $response = $this->actingAs($user)
             ->post(route('stock-transactions.report.print'));
