@@ -138,6 +138,34 @@ if (productFiltersForm) {
     });
 }
 
+const reportPrintButton = document.querySelector('[data-report-print-button]');
+const reportPrintForm = document.querySelector('[data-report-print-form]');
+
+if (reportPrintButton && reportPrintForm) {
+    reportPrintButton.addEventListener('click', async () => {
+        reportPrintButton.disabled = true;
+
+        try {
+            const response = await fetch(reportPrintForm.action, {
+                method: 'POST',
+                body: new FormData(reportPrintForm),
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            });
+
+            if (!response.ok) {
+                throw new Error('Unable to record report print activity.');
+            }
+
+            window.print();
+        } catch (error) {
+            console.error('Unable to record report print activity.', error);
+            window.alert('Unable to record the print activity. Please try again.');
+        } finally {
+            reportPrintButton.disabled = false;
+        }
+    });
+}
+
 const categoryFiltersForm = document.getElementById('category-filters-form');
 
 if (categoryFiltersForm) {
@@ -316,6 +344,10 @@ const setupLiveFilters = ({ formId, searchName, resultBodyId, paginationId, resu
         });
     });
     form.addEventListener('submit', (event) => {
+        if (event.submitter?.matches('button[formaction]')) {
+            return;
+        }
+
         event.preventDefault();
         submitFilters();
     });

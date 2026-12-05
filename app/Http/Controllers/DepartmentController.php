@@ -96,6 +96,8 @@ class DepartmentController extends Controller
         Request $request,
         Department $department
     ): RedirectResponse {
+        $wasActive = $department->is_active;
+
         $validated = $request->validate([
             'name' => [
                 'required',
@@ -110,6 +112,7 @@ class DepartmentController extends Controller
                 Rule::unique('departments', 'code')->ignore($department->id),
             ],
             'description' => ['nullable', 'string'],
+            'is_active' => ['sometimes', 'boolean'],
         ]);
 
         $department->fill($validated);
@@ -122,9 +125,13 @@ class DepartmentController extends Controller
 
         $department->save();
 
+        $action = $wasActive !== $department->is_active
+            ? ($department->is_active ? 'activated' : 'deactivated')
+            : 'updated';
+
         ActivityLogger::log(
-            'updated',
-            "Department: {$department->name} ({$department->code}) was updated.",
+            $action,
+            "Department: {$department->name} ({$department->code}) was {$action}.",
             'Department',
             $request->user()->name
         );

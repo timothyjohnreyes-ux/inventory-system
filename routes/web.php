@@ -8,6 +8,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\PasswordResetOtpController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\StockAdjustmentController;
 use App\Http\Controllers\StockTransactionController;
 use App\Http\Controllers\UserController;
@@ -99,7 +100,6 @@ Route::middleware(['auth', EnsureUserIsActive::class])->group(function () {
             DepartmentController::class,
             'toggleStatus',
         ])->name('departments.toggle-status');
-
     });
 
     // Dashboard - All authenticated users
@@ -118,6 +118,17 @@ Route::middleware(['auth', EnsureUserIsActive::class])->group(function () {
         // Stock transaction history
         Route::get('/stock-transactions', [StockTransactionController::class, 'index'])
             ->name('stock-transactions.index');
+
+        // Generate and print stock transaction reports
+        Route::get('/stock-transactions/report', [
+            ReportController::class,
+            'generate',
+        ])->name('stock-transactions.report');
+
+        Route::post('/stock-transactions/report/print', [
+            ReportController::class,
+            'print',
+        ])->name('stock-transactions.report.print');
 
         // Stock adjustment history
         Route::get('/stock-adjustments', [StockAdjustmentController::class, 'index'])

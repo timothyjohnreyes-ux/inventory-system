@@ -115,16 +115,9 @@
                         <td class="whitespace-nowrap px-5 py-4 text-right sm:px-6">
                             @if (auth()->user()->isAdmin())
                             <div class="flex items-center justify-end gap-1">
-                                <button type="button" data-modal-open="editDepartmentModal" data-form-action="{{ route('departments.update', $department->id) }}" data-edit-department-id="{{ $department->id }}" data-name="{{ $department->name }}" data-code="{{ $department->code }}" data-description="{{ $department->description }}" aria-label="Edit {{ $department->name }}" title="Edit department" class="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400">
+                                <button type="button" data-modal-open="editDepartmentModal" data-form-action="{{ route('departments.update', $department->id) }}" data-edit-department-id="{{ $department->id }}" data-name="{{ $department->name }}" data-code="{{ $department->code }}" data-description="{{ $department->description }}" data-is-active="{{ $department->is_active ? '1' : '0' }}" aria-label="Edit {{ $department->name }}" title="Edit department" class="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400">
                                     <svg aria-hidden="true" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m16.862 4.487 1.688-1.688a2.121 2.121 0 0 1 3 3l-9.193 9.193-4.125 1.125 1.125-4.125 7.505-7.505Z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19.5 7.5 16.5 4.5"/></svg>
                                 </button>
-                                <form action="{{ route('departments.toggle-status', $department) }}" method="POST" onsubmit="return confirm('Are you sure you want to change this department status?');">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button type="submit" aria-label="{{ $department->is_active ? 'Deactivate' : 'Activate' }} {{ $department->name }}" title="{{ $department->is_active ? 'Deactivate department' : 'Activate department' }}" class="inline-flex h-9 w-9 items-center justify-center rounded-xl transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 {{ $department->is_active ? 'text-rose-600 hover:bg-rose-50 focus-visible:ring-rose-400' : 'text-emerald-700 hover:bg-emerald-50 focus-visible:ring-emerald-400' }}">
-                                        <svg aria-hidden="true" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v9m6.36-6.36a9 9 0 1 1-12.72 0"/></svg>
-                                    </button>
-                                </form>
                             </div>
                             @endif
                         </td>
@@ -227,6 +220,16 @@
             <div>
                 <label for="edit_department_description" class="mb-1 block text-sm font-medium text-slate-700">Description</label>
                 <textarea id="edit_department_description" name="description" rows="3" data-modal-field="description" class="min-h-24 w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100">{{ old('form_type') === 'edit_department' ? old('description') : '' }}</textarea>
+            </div>
+            <div>
+                <label for="edit_department_status" class="mb-1 block text-sm font-medium text-slate-700">Status</label>
+                <select id="edit_department_status" name="is_active" data-modal-field="isActive" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-700 shadow-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
+                    <option value="1" @selected((string) old('is_active', '1') === '1')>Active</option>
+                    <option value="0" @selected((string) old('is_active', '1') === '0')>Inactive</option>
+                </select>
+                @if (old('form_type') === 'edit_department')
+                    @error('is_active') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
+                @endif
             </div>
             <div class="flex justify-end gap-2 border-t border-slate-200 pt-4">
                 <button type="button" data-modal-close class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Cancel</button>
