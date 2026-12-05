@@ -2,130 +2,146 @@
 
 @section('content')
 
-<div class="space-y-8">
-    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+<div class="space-y-5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-            <p class="mb-2 text-sm font-semibold uppercase tracking-[0.18em] text-sky-600">Supplies overview</p>
-            <h1 class="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Dashboard</h1>
-            <p class="mt-2 text-sm text-slate-500">Track available company supplies, incoming supplies, supplies issued to departments, and remaining inventory quantities.</p>
-        </div>
-        <div class="hidden rounded-full bg-sky-50 px-4 py-2 text-sm font-medium text-sky-700 sm:block">
-            Monitor low-stock levels and recent supply movements.
+            <p class="text-xs font-semibold uppercase tracking-[0.16em] text-sky-700">Inventory overview</p>
+            <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Dashboard</h1>
+            <p class="mt-1 text-sm text-slate-500">Current stock position and recent activity.</p>
         </div>
     </div>
 
-    <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Inventory summary">
-        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+    <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Inventory summary">
+        <div class="ui-card p-4">
             <div class="flex items-start justify-between gap-4">
                 <div>
-                    <p class="text-sm font-medium text-slate-500">Active Supplies</p>
-                    <p class="mt-3 text-3xl font-bold tracking-tight text-slate-950">{{ $totalProducts }}</p>
+                    <p class="text-xs font-medium text-slate-500">Total Products</p>
+                    <p class="mt-1 text-2xl font-bold tracking-tight text-slate-950">{{ number_format($totalProducts) }}</p>
                 </div>
-                <div class="rounded-xl bg-sky-50 p-3 text-sky-600">
-                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <div class="rounded-xl bg-sky-50 p-2.5 text-sky-700">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M20 7.5 12 3 4 7.5m16 0v9L12 21l-8-4.5v-9m16 0-8 4.5m-8-4.5 8 4.5m0 0V21" />
                     </svg>
                 </div>
             </div>
         </div>
 
-        @if (auth()->user()->isAdmin())
-        <a href="{{ route('products.index', ['status' => 'archived']) }}" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2">
+        <div class="ui-card p-4">
             <div class="flex items-start justify-between gap-4">
                 <div>
-                    <p class="text-sm font-medium text-slate-500">Archived Supplies</p>
-                    <p class="mt-3 text-3xl font-bold tracking-tight text-slate-950">{{ $archivedProducts }}</p>
-                    <p class="mt-1 text-xs font-medium text-slate-500">View archived items</p>
+                    <p class="text-xs font-medium text-slate-500">Total Stock Quantity</p>
+                    <p class="mt-1 text-2xl font-bold tracking-tight text-slate-950">{{ number_format($totalQuantity) }}</p>
                 </div>
-                <div class="rounded-xl bg-slate-100 p-3 text-slate-600">
-                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.75 7.75h14.5v11.5H4.75V7.75Zm3-3h8.5l1.5 3h-11l1.5-3ZM9 12.25h6" />
-                    </svg>
-                </div>
-            </div>
-        </a>
-        @endif
-
-        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-            <div class="flex items-start justify-between gap-4">
-                <div>
-                    <p class="text-sm font-medium text-slate-500">Supply Categories</p>
-                    <p class="mt-3 text-3xl font-bold tracking-tight text-slate-950">{{ $totalCategories }}</p>
-                </div>
-                <div class="rounded-xl bg-amber-50 p-3 text-amber-600">
-                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6.5A2.5 2.5 0 0 1 6.5 4h3A2.5 2.5 0 0 1 12 6.5v3A2.5 2.5 0 0 1 9.5 12h-3A2.5 2.5 0 0 1 4 9.5v-3Zm8 8a2.5 2.5 0 0 1 2.5-2.5h3a2.5 2.5 0 0 1 2.5 2.5v3a2.5 2.5 0 0 1-2.5 2.5h-3a2.5 2.5 0 0 1-2.5-2.5v-3Zm0-8A2.5 2.5 0 0 1 14.5 4h3A2.5 2.5 0 0 1 20 6.5v3a2.5 2.5 0 0 1-2.5 2.5h-3A2.5 2.5 0 0 1 12 9.5v-3ZM4 16.5A2.5 2.5 0 0 1 6.5 14h3a2.5 2.5 0 0 1 2.5 2.5v3A2.5 2.5 0 0 1 9.5 22h-3A2.5 2.5 0 0 1 4 19.5v-3Z" />
-                    </svg>
-                </div>
-            </div>
-        </div>
-
-        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-            <div class="flex items-start justify-between gap-4">
-                <div>
-                    <p class="text-sm font-medium text-slate-500">Remaining Inventory</p>
-                    <p class="mt-3 text-3xl font-bold tracking-tight text-slate-950">{{ $totalQuantity }}</p>
-                </div>
-                <div class="rounded-xl bg-emerald-50 p-3 text-emerald-600">
-                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <div class="rounded-xl bg-emerald-50 p-2.5 text-emerald-700">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 9.5 12 5l7 4.5M5 9.5v7L12 21l7-4.5v-7M5 9.5l7 4.5m7-4.5-7 4.5m0 0V21" />
                     </svg>
                 </div>
             </div>
         </div>
 
-        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+        <div class="ui-card p-4">
             <div class="flex items-start justify-between gap-4">
                 <div>
-                    <p class="text-sm font-medium text-slate-500">Inventory Value</p>
-                    <p class="mt-3 text-2xl font-bold tracking-tight text-slate-950">&#8369;{{ number_format((float) $inventoryValue, 2) }}</p>
+                    <p class="text-xs font-medium text-slate-500">Low Stock Items</p>
+                    <p class="mt-1 text-2xl font-bold tracking-tight text-amber-600">{{ number_format($lowStockProducts) }}</p>
                 </div>
-                <div class="rounded-xl bg-sky-50 p-3 text-sky-600">
-                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m4-14.5c-.8-.65-2.05-1-3.5-1C10.01 5.5 8 6.62 8 8.25c0 1.64 1.7 2.28 4 2.75 2.3.47 4 1.11 4 2.75S13.99 16.5 11.5 16.5c-1.45 0-2.7-.35-3.5-1" />
-                    </svg>
-                </div>
-            </div>
-        </div>
-
-        <div class="rounded-2xl border border-amber-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-            <div class="flex items-start justify-between gap-4">
-                <div>
-                    <p class="text-sm font-medium text-slate-500">Low Stock Supplies</p>
-                    <p class="mt-3 text-3xl font-bold tracking-tight text-amber-600">{{ $lowStockProducts }}</p>
-                </div>
-                <div class="rounded-xl bg-amber-50 p-3 text-amber-600">
-                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <div class="rounded-xl bg-amber-50 p-2.5 text-amber-700">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.008M10.29 4.86 3.82 16.5A1.75 1.75 0 0 0 5.34 19h13.32a1.75 1.75 0 0 0 1.52-2.5L13.71 4.86a1.95 1.95 0 0 0-3.42 0Z" />
                     </svg>
                 </div>
             </div>
         </div>
 
-        <div class="rounded-2xl border border-rose-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+        <div class="ui-card p-4">
             <div class="flex items-start justify-between gap-4">
                 <div>
-                    <p class="text-sm font-medium text-slate-500">Out of Stock Supplies</p>
-                    <p class="mt-3 text-3xl font-bold tracking-tight text-rose-600">{{ $outOfStockProducts }}</p>
+                    <p class="text-xs font-medium text-slate-500">Total Departments</p>
+                    <p class="mt-1 text-2xl font-bold tracking-tight text-slate-950">{{ number_format($totalDepartments) }}</p>
                 </div>
-                <div class="rounded-xl bg-rose-50 p-3 text-rose-600">
-                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 8.25 7.5 7.5m0-7.5-7.5 7.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                <div class="rounded-xl bg-indigo-50 p-2.5 text-indigo-700">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l8-4v18m0-12h6v12M8 9v.01M8 12v.01M8 15v.01M8 18v.01M16 13v.01M16 16v.01M16 19v.01" />
                     </svg>
                 </div>
             </div>
         </div>
+
     </section>
 
-    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <section class="grid gap-4 xl:grid-cols-5" aria-label="Inventory analytics">
+        <article class="ui-card min-w-0 p-4 sm:p-5 xl:col-span-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-sm font-semibold text-slate-900">Stock Movement</h2>
+                    <p class="mt-0.5 text-xs text-slate-500">Monthly quantities · last 12 months</p>
+                </div>
+                <div class="flex items-center gap-3 text-xs text-slate-600">
+                    <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-emerald-500"></span>Stock In</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-sky-500"></span>Stock Out</span>
+                </div>
+            </div>
+            @if ($maxMonthlyMovement > 0)
+            <div class="mt-4 overflow-x-auto">
+                <div role="img" aria-label="Monthly stock in and stock out quantities for the last 12 months" class="flex h-36 min-w-[34rem] items-end justify-between gap-2 border-b border-slate-100 px-1">
+                    @foreach ($monthlyMovements as $month)
+                    <div class="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
+                        <div class="flex h-28 w-full items-end justify-center gap-1">
+                            <span title="Stock In: {{ number_format($month['stock_in']) }}" class="w-2.5 rounded-t bg-emerald-500 sm:w-3" style="height: {{ $month['stock_in'] > 0 ? max(4, round($month['stock_in'] / $maxMonthlyMovement * 100)) : 0 }}%"></span>
+                            <span title="Stock Out: {{ number_format($month['stock_out']) }}" class="w-2.5 rounded-t bg-sky-500 sm:w-3" style="height: {{ $month['stock_out'] > 0 ? max(4, round($month['stock_out'] / $maxMonthlyMovement * 100)) : 0 }}%"></span>
+                        </div>
+                        <span class="pb-2 text-[10px] font-medium text-slate-500">{{ $month['label'] }}</span>
+                    </div>
+                    @endforeach
+                </div>
+            </div>
+            @else
+            <div class="mt-4 flex h-36 items-center justify-center rounded-xl bg-slate-50 text-sm text-slate-500">
+                No stock movements recorded in the last 12 months.
+            </div>
+            @endif
+        </article>
+
+        <article class="ui-card p-4 sm:p-5 xl:col-span-2">
+            <div>
+                <h2 class="text-sm font-semibold text-slate-900">Stock Status</h2>
+                <p class="mt-0.5 text-xs text-slate-500">Active products by current quantity</p>
+            </div>
+            <div class="mt-5 h-3 overflow-hidden rounded-full bg-slate-100" role="img" aria-label="Stock status: {{ $inStockProducts }} in stock, {{ $lowStockProducts }} low stock, {{ $outOfStockProducts }} out of stock">
+                <div class="flex h-full">
+                    <span class="bg-emerald-500" style="width: {{ $inStockPercentage }}%"></span>
+                    <span class="bg-amber-400" style="width: {{ $lowStockPercentage }}%"></span>
+                    <span class="bg-rose-500" style="width: {{ $outOfStockPercentage }}%"></span>
+                </div>
+            </div>
+            <ul class="mt-4 space-y-3">
+                <li class="flex items-center justify-between gap-3 text-sm">
+                    <span class="inline-flex items-center gap-2 text-slate-600"><span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>In Stock</span>
+                    <span class="font-semibold text-slate-900">{{ number_format($inStockProducts) }}</span>
+                </li>
+                <li class="flex items-center justify-between gap-3 text-sm">
+                    <span class="inline-flex items-center gap-2 text-slate-600"><span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span>Low Stock</span>
+                    <span class="font-semibold text-slate-900">{{ number_format($lowStockProducts) }}</span>
+                </li>
+                <li class="flex items-center justify-between gap-3 text-sm">
+                    <span class="inline-flex items-center gap-2 text-slate-600"><span class="h-2.5 w-2.5 rounded-full bg-rose-500"></span>Out of Stock</span>
+                    <span class="font-semibold text-slate-900">{{ number_format($outOfStockProducts) }}</span>
+                </li>
+            </ul>
+        </article>
+    </section>
+
+    <section class="grid gap-4 xl:grid-cols-2" aria-label="Recent activity and stock alerts">
+        <article class="ui-card overflow-hidden">
         <div class="flex flex-col gap-4 border-b border-slate-200 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <div>
-                <h2 class="text-lg font-bold text-slate-950">Recent Supplies</h2>
-                <p class="mt-1 text-sm text-slate-500">Review recent supplies and their current quantities.</p>
+                <h2 class="text-lg font-bold text-slate-950">Recent Transactions</h2>
+                <p class="mt-1 text-sm text-slate-500">Latest stock activity.</p>
             </div>
             <div class="flex flex-col gap-2 sm:flex-row">
-                <a href="{{ route('products.index') }}" class="inline-flex items-center justify-center rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2">
-                    View All Supplies
+                <a href="{{ route('stock-transactions.index') }}" class="inline-flex items-center justify-center rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2">
+                    View all
                 </a>
                 @if (auth()->user()->isAdmin())
                 <button
@@ -140,31 +156,38 @@
             </div>
         </div>
 
-        @if ($recentProducts->count())
-        <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-slate-200">
-                <thead class="bg-slate-50">
-                    <tr>
-                        <th scope="col" class="whitespace-nowrap px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 sm:px-6">Supply Name</th>
-                        <th scope="col" class="whitespace-nowrap px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">SKU</th>
-                        <th scope="col" class="whitespace-nowrap px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Supply Category</th>
-                        <th scope="col" class="whitespace-nowrap px-5 py-3.5 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">Quantity</th>
-                        <th scope="col" class="whitespace-nowrap px-5 py-3.5 text-right text-xs font-semibold uppercase tracking-wider text-slate-500 sm:px-6">Price</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100 bg-white">
-                    @foreach ($recentProducts as $product)
-                    <tr class="transition hover:bg-sky-50/50">
-                        <td class="whitespace-nowrap px-5 py-4 text-sm font-semibold text-slate-900 sm:px-6">{{ $product->name }}</td>
-                        <td class="whitespace-nowrap px-5 py-4 text-sm text-slate-500">{{ $product->sku }}</td>
-                        <td class="whitespace-nowrap px-5 py-4 text-sm text-slate-600">{{ $product->category->name }}</td>
-                        <td class="whitespace-nowrap px-5 py-4 text-right text-sm font-medium text-slate-700">{{ $product->quantity }}</td>
-                        <td class="whitespace-nowrap px-5 py-4 text-right text-sm font-semibold text-slate-900 sm:px-6">&#8369;{{ number_format((float) $product->price, 2) }}</td>
-                    </tr>
+        @if ($recentTransactions->isNotEmpty())
+        <ul class="divide-y divide-slate-100">
+                    @foreach ($recentTransactions as $transaction)
+                    <li class="flex items-center justify-between gap-3 px-4 py-3 sm:px-5">
+                        <div class="flex min-w-0 items-center gap-3">
+                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg {{ $transaction->type === 'in' ? 'bg-emerald-50 text-emerald-700' : 'bg-sky-50 text-sky-700' }}">
+                                <svg aria-hidden="true" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="{{ $transaction->type === 'in' ? 'M12 19V5m-7 7 7-7 7 7' : 'M12 5v14m-7-7 7 7 7-7' }}" />
+                                </svg>
+                            </span>
+                            <div class="min-w-0">
+                                <p class="truncate text-sm font-medium text-slate-900">{{ $transaction->product?->name ?? 'Supply unavailable' }}</p>
+                                <p class="truncate text-xs text-slate-500">
+                                    {{ $transaction->user?->name ?? 'User unavailable' }}
+                                    @if ($transaction->department)
+                                    · {{ $transaction->department->name }}
+                                    @endif
+                                    · {{ $transaction->created_at->format('M j, g:i A') }}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="shrink-0 text-right">
+                            <p class="text-sm font-semibold {{ $transaction->type === 'in' ? 'text-emerald-700' : 'text-slate-700' }}">
+                                {{ $transaction->type === 'in' ? '+' : '−' }}{{ number_format($transaction->quantity) }}
+                            </p>
+                            <p class="text-[10px] font-medium uppercase tracking-wide text-slate-500">
+                                {{ str_starts_with((string) $transaction->remarks, 'Stock adjustment #') ? 'Adjusted' : ($transaction->type === 'in' ? 'Stock In' : 'Stock Out') }}
+                            </p>
+                        </div>
+                    </li>
                     @endforeach
-                </tbody>
-            </table>
-        </div>
+        </ul>
         @else
         <div class="px-6 py-14 text-center">
             <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
@@ -172,9 +195,37 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M20 7.5 12 3 4 7.5m16 0v9L12 21l-8-4.5v-9m16 0-8 4.5m-8-4.5 8 4.5m0 0V21" />
                 </svg>
             </div>
-            <p class="mt-4 text-sm font-medium text-slate-600">No supplies found.</p>
+            <p class="mt-4 text-sm font-medium text-slate-600">No stock transactions yet.</p>
         </div>
         @endif
+        </article>
+
+        <article class="ui-card overflow-hidden">
+            <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+                <div>
+                    <h2 class="text-sm font-semibold text-slate-900">Low Stock Alerts</h2>
+                    <p class="mt-0.5 text-xs text-slate-500">Low and out-of-stock supplies</p>
+                </div>
+                <a href="{{ route('products.index') }}" class="text-xs font-semibold text-sky-700 hover:text-sky-800">View supplies</a>
+            </div>
+            @if ($stockAlerts->isNotEmpty())
+            <ul class="divide-y divide-slate-100">
+                @foreach ($stockAlerts as $product)
+                <li class="flex items-center justify-between gap-3 px-5 py-3">
+                    <div class="min-w-0">
+                        <p class="truncate text-sm font-medium text-slate-900">{{ $product->name }}</p>
+                        <p class="truncate text-xs text-slate-500">{{ $product->sku }} · Reorder at {{ number_format($product->reorder_level) }}</p>
+                    </div>
+                    <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold {{ $product->quantity === 0 ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-700' }}">
+                        {{ $product->quantity === 0 ? 'Out of stock' : number_format($product->quantity).' left' }}
+                    </span>
+                </li>
+                @endforeach
+            </ul>
+            @else
+            <p class="px-5 py-8 text-center text-sm text-slate-500">No low-stock supplies. Inventory levels are healthy.</p>
+            @endif
+        </article>
     </section>
 </div>
 
@@ -183,7 +234,7 @@
 <div
     id="addProductModal"
     data-modal
-    class="fixed inset-0 z-50 items-center justify-center bg-slate-950/60 p-4 {{ $errors->any() && old('form_type') !== 'edit_product' ? 'flex' : 'hidden' }}">
+    class="fixed inset-0 z-50 items-start justify-center overflow-y-auto overscroll-contain bg-slate-950/60 p-4 sm:items-center {{ $errors->any() && old('form_type') !== 'edit_product' ? 'flex' : 'hidden' }}">
     <div class="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20">
 
         {{-- Modal Header --}}
@@ -208,7 +259,7 @@
         </div>
 
         {{-- Modal Body --}}
-        <div class="max-h-[75vh] overflow-y-auto p-6">
+        <div class="max-h-[70dvh] overscroll-contain overflow-y-auto p-6">
 
             <form
                 action="{{ route('products.store') }}"

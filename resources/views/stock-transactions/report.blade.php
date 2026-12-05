@@ -34,16 +34,16 @@
         </div>
     </div>
 
-    <div class="rounded-xl border bg-white p-6 sm:p-8">
+    <div class="report-paper ui-card p-6 sm:p-8">
 
         <div class="border-b pb-5 text-center">
-            <div class="flex items-center justify-center gap-3">
+            <div class="flex flex-col items-center justify-center gap-2 sm:flex-row sm:gap-3">
                 <img
                     src="{{ asset('images/Streamlined%20Business%20Operations%20Icon.png') }}"
                     alt=""
                     class="h-6 w-6 shrink-0 object-contain"
                 >
-                <h2 class="text-xl font-bold uppercase">
+                <h2 class="text-lg font-bold uppercase sm:text-xl">
                     Company Supplies Inventory System
                 </h2>
             </div>
@@ -96,7 +96,7 @@
 
         <div class="overflow-x-auto">
             <table class="w-full min-w-[700px] text-left text-sm">
-                <thead>
+                <thead class="ui-table-heading">
                     <tr class="border-y bg-slate-50">
                         <th class="px-3 py-3">Date</th>
                         <th class="px-3 py-3">Supply</th>
@@ -197,6 +197,28 @@
             position: absolute;
             inset: 0;
             width: 100%;
+            padding: 0 !important;
+        }
+
+        .report-paper {
+            border: 0 !important;
+            box-shadow: none !important;
+        }
+
+        .overflow-x-auto {
+            overflow: visible !important;
+        }
+
+        table {
+            min-width: 0 !important;
+        }
+
+        thead {
+            display: table-header-group;
+        }
+
+        tr {
+            break-inside: avoid;
         }
 
         .print\:hidden {

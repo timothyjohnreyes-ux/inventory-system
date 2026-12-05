@@ -7,6 +7,7 @@ request()->routeIs('departments.*') => 'Departments',
 request()->routeIs('stock-transactions.*') => 'Supplies Movement History',
 request()->routeIs('stock-adjustments.*') => 'Inventory Adjustments',
 request()->routeIs('activity-logs.*') => 'Activity Log',
+request()->routeIs('users.*') => 'User Management',
 default => 'Inventory',
 };
 @endphp
@@ -175,27 +176,27 @@ default => 'Inventory',
         </aside>
 
         <div class="flex min-h-screen min-w-0 flex-1 flex-col">
-            <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 shadow-sm shadow-slate-900/[0.02] backdrop-blur-xl">
+            <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 shadow-sm shadow-slate-900/[0.02] backdrop-blur">
                 <div class="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
                     <div class="min-w-0">
-                        <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">Company Supplies Inventory System</p>
+                        <p class="hidden text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400 sm:block">Company Supplies Inventory System</p>
                         <p class="truncate text-sm font-semibold text-slate-800">{{ $currentSection }}</p>
                     </div>
 
                     @auth
-                    <div class="flex max-w-[min(18rem,55vw)] items-center gap-3 px-3 py-2 shadow-sm shadow-slate-900/[0.03] sm:max-w-72 sm:px-4">
-                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 text-sm font-bold uppercase text-white shadow-sm shadow-sky-600/20" aria-hidden="true">
+                    <div class="flex max-w-[min(14rem,52vw)] items-center gap-2 sm:max-w-72 sm:gap-3 sm:px-3 sm:py-2">
+                        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sm font-bold uppercase text-sky-700 ring-1 ring-inset ring-sky-100 sm:h-10 sm:w-10 sm:rounded-2xl" aria-hidden="true">
                             {{ \Illuminate\Support\Str::substr(auth()->user()->name, 0, 1) }}
                         </div>
 
                         <div class="min-w-0 flex-1">
-                            <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">Signed in as</p>
+                            <p class="hidden text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400 sm:block">Signed in as</p>
                             <p class="truncate text-sm font-semibold leading-5 text-slate-900" title="{{ auth()->user()->name }}">
                                 {{ auth()->user()->name }}
                             </p>
                         </div>
 
-                        <span class="shrink-0 rounded-full bg-sky-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-sky-700 ring-1 ring-inset ring-sky-100">
+                        <span class="shrink-0 rounded-full bg-emerald-50 px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-emerald-700 ring-1 ring-inset ring-emerald-100 sm:px-2.5 sm:text-[10px]">
                             {{ auth()->user()->role }}
                         </span>
                     </div>
@@ -251,7 +252,7 @@ default => 'Inventory',
         </div>
     </div>
 
-    <div id="logoutConfirmModal" data-modal role="alertdialog" aria-modal="true" aria-labelledby="logout-confirm-title" aria-describedby="logout-confirm-description" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+    <div id="logoutConfirmModal" data-modal role="alertdialog" aria-modal="true" aria-labelledby="logout-confirm-title" aria-describedby="logout-confirm-description" class="fixed inset-0 z-[100] hidden items-start justify-center overflow-y-auto overscroll-contain bg-slate-950/60 p-4 backdrop-blur-sm sm:items-center">
         <div class="w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl shadow-slate-950/25">
             <div class="p-6 sm:p-7">
                 <div class="flex items-start gap-4">

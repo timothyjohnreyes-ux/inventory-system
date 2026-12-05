@@ -17,7 +17,7 @@
     </div>
 </div>
 
-<section class="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="stock-filters-heading">
+<section class="ui-filter-card" aria-labelledby="stock-filters-heading">
     <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
         <div>
             <h2 id="stock-filters-heading" class="text-base font-semibold text-slate-900">Find transactions</h2>
@@ -26,14 +26,14 @@
         <span id="stock-result-count" class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">{{ $transactions->total() }} {{ \Illuminate\Support\Str::plural('result', $transactions->total()) }}</span>
     </div>
 
-    <form id="stock-filters-form" action="{{ route('stock-transactions.index') }}" method="GET" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(11rem,0.4fr)_minmax(11rem,0.45fr)_minmax(11rem,0.45fr)_minmax(10rem,0.35fr)_minmax(10rem,0.35fr)_auto] sm:items-end">
+    <form id="stock-filters-form" action="{{ route('stock-transactions.index') }}" method="GET" class="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3 sm:items-end">
         <div>
             <label for="stock-search" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Search</label>
-            <input id="stock-search" type="search" name="search" value="{{ $search }}" placeholder="Supply, SKU, or remarks" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
+            <input id="stock-search" type="search" name="search" value="{{ $search }}" placeholder="Supply, SKU, or remarks" class="ui-field">
         </div>
         <div>
             <label for="stock-type" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Movement</label>
-            <select name="type" id="stock-type" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-700 shadow-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
+            <select name="type" id="stock-type" class="ui-field">
                 <option value="">All movements</option>
                 <option value="in" @selected($type==='in' )>Receive Supplies</option>
                 <option value="out" @selected($type==='out' )>Issue Supplies</option>
@@ -49,7 +49,7 @@
             <select
                 name="department_id"
                 id="stock-department"
-                class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-700 shadow-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
+                class="ui-field">
                 <option value="">All departments</option>
 
                 @foreach ($departments as $department)
@@ -65,7 +65,7 @@
 
         <div>
             <label for="stock-user" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Recorded by</label>
-            <select name="user_id" id="stock-user" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-700 shadow-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
+            <select name="user_id" id="stock-user" class="ui-field">
                 <option value="">All users</option>
                 @foreach ($users as $transactionUser)
                 <option value="{{ $transactionUser->id }}" @selected((string) $userIdFilter===(string) $transactionUser->id)>{{ $transactionUser->name }}</option>
@@ -75,24 +75,25 @@
         </div>
         <div>
             <label for="stock-start-date" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Start date</label>
-            <input id="stock-start-date" type="date" name="start_date" value="{{ $startDate }}" max="{{ now()->toDateString() }}" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-700 shadow-sm outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
+            <input id="stock-start-date" type="date" name="start_date" value="{{ $startDate }}" max="{{ now()->toDateString() }}" class="ui-field">
         </div>
         <div>
             <label for="stock-end-date" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">End date</label>
-            <input id="stock-end-date" type="date" name="end_date" value="{{ $endDate }}" max="{{ now()->toDateString() }}" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-700 shadow-sm outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
+            <input id="stock-end-date" type="date" name="end_date" value="{{ $endDate }}" max="{{ now()->toDateString() }}" class="ui-field">
         </div>
 
-        <div class="flex gap-2">
+        <div class="flex flex-col gap-2 sm:flex-row">
             <a href="{{ route('stock-transactions.index') }}"
-                class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
+                class="ui-button-secondary w-full sm:w-auto">
                 Clear
             </a>
 
+            @if (auth()->user()->isAdmin() || auth()->user()->isStaff())
             <button
                 type="submit"
                 formaction="{{ route('stock-transactions.report') }}"
                 formmethod="GET"
-                class="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-700">
+                class="ui-button-primary w-full sm:w-auto">
 
                 <svg aria-hidden="true" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
@@ -101,6 +102,7 @@
 
                 Generate Report
             </button>
+            @endif
         </div>
     </form>
 </section>
@@ -154,7 +156,7 @@
     @endif
 </div>
 
-<section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" aria-labelledby="stock-history-heading">
+<section class="ui-card overflow-hidden" aria-labelledby="stock-history-heading">
     <div class="flex flex-col gap-3 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div>
             <h2 id="stock-history-heading" class="text-base font-semibold text-slate-950">Transactions</h2>
@@ -178,7 +180,7 @@
                 <col class="w-[21%]">
                 <col class="w-[13%]">
             </colgroup>
-            <thead class="bg-slate-50/80 text-[10px] uppercase tracking-wide text-slate-500 sm:text-[11px] sm:tracking-[0.12em]">
+            <thead class="ui-table-heading">
                 <tr>
                     <th scope="col" class="px-1 py-2 font-semibold sm:px-2 sm:py-3.5">ID</th>
                     <th scope="col" class="px-1 py-2 font-semibold sm:px-2 sm:py-3.5">Supply</th>

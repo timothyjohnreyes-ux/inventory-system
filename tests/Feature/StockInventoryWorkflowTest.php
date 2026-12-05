@@ -117,10 +117,12 @@ class StockInventoryWorkflowTest extends TestCase
         $adjustment = $this->createPendingAdjustment($product, $admin, 7);
 
         $this->actingAs($admin)
+            ->from(route('stock-adjustments.index'))
+            ->followingRedirects()
             ->patch(route('stock-adjustments.approve', $adjustment))
-            ->assertSessionHasErrors([
-                'adjustment' => 'You cannot approve your own adjustment request.',
-            ]);
+            ->assertOk()
+            ->assertSeeText('You cannot approve your own adjustment request.')
+            ->assertSee('aria-label="Cancel and dismiss error message"', false);
     }
 
     public function test_admin_can_reject_their_own_adjustment(): void

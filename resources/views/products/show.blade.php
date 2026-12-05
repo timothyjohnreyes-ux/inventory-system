@@ -53,7 +53,7 @@
 </section>
 
 @if (auth()->user()->isAdmin())
-<div id="editProductDetailModal" data-modal class="fixed inset-0 z-50 {{ $errors->any() && old('form_type') === 'edit_product_detail' ? 'flex' : 'hidden' }} items-center justify-center bg-slate-950/60 p-4">
+<div id="editProductDetailModal" data-modal class="fixed inset-0 z-50 {{ $errors->any() && old('form_type') === 'edit_product_detail' ? 'flex' : 'hidden' }} items-start justify-center overflow-y-auto overscroll-contain bg-slate-950/60 p-4 sm:items-center">
     <div class="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20">
         <div class="flex items-center justify-between border-b border-slate-200 px-6 py-5">
             <div>
@@ -63,7 +63,7 @@
             <button type="button" data-modal-close aria-label="Close edit supply dialog" class="rounded-xl p-2 text-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">&times;</button>
         </div>
 
-        <form action="{{ route('products.update', $product->id) }}" method="POST" class="max-h-[75vh] space-y-5 overflow-y-auto p-6">
+        <form action="{{ route('products.update', $product->id) }}" method="POST" class="max-h-[70dvh] space-y-5 overscroll-contain overflow-y-auto p-6">
             @csrf
             @method('PUT')
             <input type="hidden" name="form_type" value="edit_product_detail">

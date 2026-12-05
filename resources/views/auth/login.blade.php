@@ -14,11 +14,10 @@
         <aside
             aria-label="Inventory system introduction"
             class="relative hidden overflow-hidden bg-slate-900 bg-cover bg-center p-12 text-white lg:flex lg:flex-col lg:justify-between"
-            style="background-image: linear-gradient(145deg, rgba(8, 47, 73, .70), rgba(15, 23, 42, .78)), url('{{ asset('images/login-side.webp') }}');">
-            <div class="absolute inset-0 opacity-30" aria-hidden="true" style="background-image: radial-gradient(circle at 20% 20%, rgba(56,189,248,.7) 0, transparent 28%), radial-gradient(circle at 85% 80%, rgba(14,165,233,.65) 0, transparent 30%);"></div>
+            style="background-image: linear-gradient(145deg, rgba(8, 47, 73, .78), rgba(15, 23, 42, .9)), url('{{ asset('images/login-side.webp') }}');">
             <div class="relative z-10 flex items-center gap-3">
                 <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/20 backdrop-blur">
-                    <svg aria-hidden="true" class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="m4 7 8-4 8 4v10l-8 4-8-4V7Zm0 0 8 4m8-4-8 4m0 0v10" /></svg>
+                    <img src="{{ asset('images/Streamlined%20Business%20Operations%20Icon.png') }}" alt="" class="h-6 w-6 object-contain">
                 </span>
                 <span class="text-sm font-semibold tracking-wide text-white/90">Company Supplies Inventory System</span>
             </div>
@@ -39,7 +38,7 @@
             <div class="w-full max-w-md">
                 <div class="mb-9 lg:hidden">
                     <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-50 text-sky-700 ring-1 ring-inset ring-sky-100">
-                        <svg aria-hidden="true" class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="m4 7 8-4 8 4v10l-8 4-8-4V7Zm0 0 8 4m8-4-8 4m0 0v10" /></svg>
+                        <img src="{{ asset('images/Streamlined%20Business%20Operations%20Icon.png') }}" alt="" class="h-8 w-8 object-contain">
                     </span>
                 </div>
 

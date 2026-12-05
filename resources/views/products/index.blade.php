@@ -13,7 +13,7 @@
         type="button"
         id="openAddProductModal"
         data-modal-open="addProductModal"
-        class="inline-flex w-fit items-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-sky-600/20 transition hover:bg-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2">
+        class="ui-button-primary w-fit">
         <svg aria-hidden="true" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m-7-7h14" />
         </svg>
@@ -22,7 +22,7 @@
     @endif
 </div>
 
-<section class="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="product-filters-heading">
+<section class="ui-filter-card" aria-labelledby="product-filters-heading">
 
     <div class="mb-5 flex flex-wrap gap-2" role="navigation" aria-label="Supply status">
         <a
@@ -58,7 +58,7 @@
                 name="search"
                 value="{{ $search ?? request('search') }}"
                 placeholder="Supply name or SKU"
-                class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
+                class="ui-field">
         </div>
 
 
@@ -68,7 +68,7 @@
             <select
                 name="sort"
                 id="sort"
-                class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-700 shadow-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
+                class="ui-field">
                 <option value="newest" {{ $sort === 'newest' ? 'selected' : '' }}>
                     Newest First
                 </option>
@@ -108,7 +108,7 @@
             <select
                 name="stock_status"
                 id="stock-status"
-                class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-700 shadow-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
+                class="ui-field">
                 <option value="all" {{ $stockStatus === 'all' ? 'selected' : '' }}>All supplies</option>
                 <option value="low_stock" {{ $stockStatus === 'low_stock' ? 'selected' : '' }}>Low stock supplies</option>
                 <option value="out_of_stock" {{ $stockStatus === 'out_of_stock' ? 'selected' : '' }}>Out of stock supplies</option>
@@ -120,7 +120,7 @@
             <select
                 id="product-category"
                 name="category_id"
-                class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-700 shadow-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
+                class="ui-field">
                 <option value="">All supply categories</option>
                 @foreach ($categories as $category)
                 <option value="{{ $category->id }}" {{ (string) ($categoryId ?? '') === (string) $category->id ? 'selected' : '' }}>
@@ -182,9 +182,9 @@
     @endif
 </div>
 
-<div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+<div class="ui-card overflow-x-auto">
     <table class="min-w-[860px] w-full divide-y divide-slate-200 text-left text-sm">
-        <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
+        <thead class="ui-table-heading">
             <tr>
                 <th scope="col" class="whitespace-nowrap px-4 py-3.5 font-semibold">ID</th>
                 <th scope="col" class="whitespace-nowrap px-4 py-3.5 font-semibold">Supply</th>
@@ -374,7 +374,7 @@
 <div
     id="stockInModal"
     data-modal
-    class="fixed inset-0 z-50 items-center justify-center bg-slate-950/60 p-4 {{ $errors->any() && old('form_type') === 'stock_transaction' && old('type') === 'in' ? 'flex' : 'hidden' }}">
+    class="fixed inset-0 z-50 items-start justify-center overflow-y-auto overscroll-contain bg-slate-950/60 p-4 sm:items-center {{ $errors->any() && old('form_type') === 'stock_transaction' && old('type') === 'in' ? 'flex' : 'hidden' }}">
     <div class="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20">
         <div class="flex items-center justify-between border-b border-slate-200 px-6 py-5">
             <div>
@@ -384,7 +384,7 @@
             <button type="button" data-modal-close class="rounded-xl p-2 text-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500" aria-label="Close receive supplies modal">&times;</button>
         </div>
 
-        <form action="{{ route('stock-transactions.store') }}" method="POST" class="max-h-[80vh] space-y-5 overflow-y-auto p-6">
+        <form action="{{ route('stock-transactions.store') }}" method="POST" class="max-h-[70dvh] space-y-5 overscroll-contain overflow-y-auto p-6">
             @csrf
             <input type="hidden" name="form_type" value="stock_transaction">
             <input type="hidden" name="product_id" data-modal-field="productId" value="{{ old('form_type') === 'stock_transaction' && old('type') === 'in' ? old('product_id') : '' }}">
@@ -436,7 +436,7 @@
 <div
     id="stockOutModal"
     data-modal
-    class="fixed inset-0 z-50 items-center justify-center bg-slate-950/60 p-4 {{ $errors->any() && old('form_type') === 'stock_transaction' && old('type') === 'out' ? 'flex' : 'hidden' }}">
+    class="fixed inset-0 z-50 items-start justify-center overflow-y-auto overscroll-contain bg-slate-950/60 p-4 sm:items-center {{ $errors->any() && old('form_type') === 'stock_transaction' && old('type') === 'out' ? 'flex' : 'hidden' }}">
     <div class="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20">
         <div class="flex items-center justify-between border-b border-slate-200 px-6 py-5">
             <div>
@@ -446,7 +446,7 @@
             <button type="button" data-modal-close class="rounded-xl p-2 text-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500" aria-label="Close issue supplies modal">&times;</button>
         </div>
 
-        <form action="{{ route('stock-transactions.store') }}" method="POST" class="max-h-[80vh] space-y-5 overflow-y-auto p-6">
+        <form action="{{ route('stock-transactions.store') }}" method="POST" class="max-h-[70dvh] space-y-5 overscroll-contain overflow-y-auto p-6">
             @csrf
             <input type="hidden" name="form_type" value="stock_transaction">
             <input type="hidden" name="product_id" data-modal-field="productId" value="{{ old('form_type') === 'stock_transaction' && old('type') === 'out' ? old('product_id') : '' }}">
@@ -536,7 +536,7 @@
 <div
     id="stockAdjustmentModal"
     data-modal
-    class="fixed inset-0 z-50 items-center justify-center bg-slate-950/60 p-4 {{ $errors->any() && old('form_type') === 'stock_adjustment' ? 'flex' : 'hidden' }}">
+    class="fixed inset-0 z-50 items-start justify-center overflow-y-auto overscroll-contain bg-slate-950/60 p-4 sm:items-center {{ $errors->any() && old('form_type') === 'stock_adjustment' ? 'flex' : 'hidden' }}">
 
     <div class="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20">
 
@@ -548,7 +548,7 @@
             <button type="button" data-modal-close class="rounded-xl p-2 text-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500" aria-label="Close inventory adjustment dialog">&times;</button>
         </div>
 
-        <form action="{{ route('stock-adjustments.store') }}" method="POST" class="max-h-[80vh] space-y-5 overflow-y-auto p-6">
+        <form action="{{ route('stock-adjustments.store') }}" method="POST" class="max-h-[70dvh] space-y-5 overscroll-contain overflow-y-auto p-6">
             @csrf
 
             <input type="hidden" name="form_type" value="stock_adjustment">
@@ -683,7 +683,7 @@
 <div
     id="addProductModal"
     data-modal
-    class="fixed inset-0 z-50 items-center justify-center bg-slate-950/60 p-4 {{ $errors->any() && old('form_type') !== 'edit_product' && old('form_type') !== 'stock_transaction' ? 'flex' : 'hidden' }}">
+    class="fixed inset-0 z-50 items-start justify-center overflow-y-auto overscroll-contain bg-slate-950/60 p-4 sm:items-center {{ $errors->any() && old('form_type') !== 'edit_product' && old('form_type') !== 'stock_transaction' ? 'flex' : 'hidden' }}">
     <div class="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20">
 
         {{-- Modal Header --}}
@@ -708,7 +708,7 @@
         </div>
 
         {{-- Modal Body --}}
-        <div class="max-h-[75vh] overflow-y-auto p-6">
+        <div class="max-h-[70dvh] overscroll-contain overflow-y-auto p-6">
 
             <form
                 action="{{ route('products.store') }}"
@@ -898,7 +898,7 @@
 <div
     id="editProductModal"
     data-modal
-    class="fixed inset-0 z-50 {{ $errors->any() && old('form_type') === 'edit_product' ? 'flex' : 'hidden' }} items-center justify-center bg-slate-950/60 p-4">
+    class="fixed inset-0 z-50 {{ $errors->any() && old('form_type') === 'edit_product' ? 'flex' : 'hidden' }} items-start justify-center overflow-y-auto overscroll-contain bg-slate-950/60 p-4 sm:items-center">
     <div class="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20">
         <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
             <div>
@@ -908,7 +908,7 @@
             <button type="button" data-modal-close aria-label="Close edit supply dialog" class="rounded-xl p-2 text-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">&times;</button>
         </div>
 
-        <form action="{{ old('edit_product_id') ? route('products.update', old('edit_product_id')) : '#' }}" method="POST" class="max-h-[80vh] space-y-4 overflow-y-auto p-5">
+        <form action="{{ old('edit_product_id') ? route('products.update', old('edit_product_id')) : '#' }}" method="POST" class="max-h-[70dvh] space-y-4 overscroll-contain overflow-y-auto p-5">
             @csrf
             @method('PUT')
             <input type="hidden" name="form_type" value="edit_product">

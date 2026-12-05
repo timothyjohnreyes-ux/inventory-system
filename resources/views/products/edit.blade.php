@@ -13,7 +13,7 @@
     </a>
 </div>
 
-<form class="max-w-4xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" action="{{ route('products.update', $product->id) }}" method="POST">
+<form class="ui-card max-w-4xl overflow-hidden" action="{{ route('products.update', $product->id) }}" method="POST">
     @csrf
     @method('PUT')
 

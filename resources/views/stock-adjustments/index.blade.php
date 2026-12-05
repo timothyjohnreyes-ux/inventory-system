@@ -1,6 +1,13 @@
 @extends('layouts.app')
 
 @section('content')
+@if ($errors->has('adjustment'))
+<div role="alert" class="mb-6 flex items-start justify-between gap-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3.5 text-sm font-medium text-rose-900 shadow-sm shadow-rose-900/[0.03] sm:px-5">
+    <span>{{ $errors->first('adjustment') }}</span>
+    <button type="button" class="-mr-1 -mt-1 shrink-0 rounded-lg px-2 py-1 text-sm font-semibold text-rose-700 transition hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" aria-label="Cancel and dismiss error message" onclick="this.parentElement.remove()">Cancel</button>
+</div>
+@endif
+
 <div class="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
     <div>
         <p class="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-sky-600">Inventory activity</p>
@@ -17,7 +24,7 @@
     </div>
 </div>
 
-<section class="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="stock-adjustment-filters-heading">
+<section class="ui-filter-card" aria-labelledby="stock-adjustment-filters-heading">
     <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
         <div>
             <h2 id="stock-adjustment-filters-heading" class="text-base font-semibold text-slate-900">Find adjustments</h2>
@@ -29,11 +36,11 @@
     <form id="stock-adjustment-filters-form" action="{{ route('stock-adjustments.index') }}" method="GET" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(12rem,0.4fr)_minmax(10rem,0.35fr)_minmax(10rem,0.35fr)_auto] sm:items-end">
         <div>
             <label for="stock-adjustment-search" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Search</label>
-            <input id="stock-adjustment-search" type="search" name="search" value="{{ $search }}" placeholder="Supply, SKU, or remarks" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
+            <input id="stock-adjustment-search" type="search" name="search" value="{{ $search }}" placeholder="Supply, SKU, or remarks" class="ui-field">
         </div>
         <div>
             <label for="stock-adjustment-reason" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Reason</label>
-            <select name="reason" id="stock-adjustment-reason" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-700 shadow-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
+            <select name="reason" id="stock-adjustment-reason" class="ui-field">
                 <option value="">All reasons</option>
                 @foreach ($reasons as $adjustmentReason)
                 <option value="{{ $adjustmentReason }}" @selected($reason===$adjustmentReason)>{{ $adjustmentReason }}</option>
@@ -42,11 +49,11 @@
         </div>
         <div>
             <label for="stock-adjustment-start-date" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Start date</label>
-            <input id="stock-adjustment-start-date" type="date" name="start_date" value="{{ $startDate }}" max="{{ now()->toDateString() }}" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-700 shadow-sm outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
+            <input id="stock-adjustment-start-date" type="date" name="start_date" value="{{ $startDate }}" max="{{ now()->toDateString() }}" class="ui-field">
         </div>
         <div>
             <label for="stock-adjustment-end-date" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">End date</label>
-            <input id="stock-adjustment-end-date" type="date" name="end_date" value="{{ $endDate }}" max="{{ now()->toDateString() }}" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-700 shadow-sm outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
+            <input id="stock-adjustment-end-date" type="date" name="end_date" value="{{ $endDate }}" max="{{ now()->toDateString() }}" class="ui-field">
         </div>
         <div class="flex gap-2">
             <a href="{{ route('stock-adjustments.index') }}" class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2">Clear</a>
@@ -83,7 +90,7 @@
     @endif
 </div>
 
-<section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+<section class="ui-card overflow-hidden">
     <div class="flex flex-col gap-3 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div>
             <h2 class="text-base font-semibold text-slate-950">Adjustment history</h2>
@@ -94,7 +101,7 @@
 
     <div class="overflow-x-auto">
         <table class="min-w-[900px] w-full divide-y divide-slate-200 text-left text-sm">
-            <thead class="bg-slate-50/80 text-[11px] uppercase tracking-[0.12em] text-slate-500">
+            <thead class="ui-table-heading">
                 <tr>
                     <th scope="col" class="px-4 py-3.5 font-semibold">Supply</th>
                     <th scope="col" class="px-4 py-3.5 font-semibold">SKU</th>
@@ -197,7 +204,7 @@
 <div id="stock-adjustment-pagination" class="mt-6">{{ $adjustments->links() }}</div>
 
 @if (auth()->user()->isAdmin())
-<div id="approve-adjustment-modal" data-modal class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4" role="dialog" aria-modal="true" aria-labelledby="approve-adjustment-title">
+<div id="approve-adjustment-modal" data-modal class="fixed inset-0 z-50 hidden items-start justify-center overflow-y-auto overscroll-contain bg-slate-950/60 p-4 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="approve-adjustment-title">
     <div class="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-slate-900/10">
         <div class="flex items-start gap-4 border-b border-slate-100 px-6 py-5">
             <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
@@ -227,7 +234,7 @@
     </div>
 </div>
 
-<div id="reject-adjustment-modal" data-modal class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4" role="dialog" aria-modal="true" aria-labelledby="reject-adjustment-title">
+<div id="reject-adjustment-modal" data-modal class="fixed inset-0 z-50 hidden items-start justify-center overflow-y-auto overscroll-contain bg-slate-950/60 p-4 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="reject-adjustment-title">
     <div class="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-slate-900/10">
         <div class="flex items-start gap-4 border-b border-slate-100 px-6 py-5">
             <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-rose-700">

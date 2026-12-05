@@ -13,7 +13,7 @@
     </a>
 </div>
 
-<form class="max-w-4xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" action="{{ route('products.store') }}" method="POST">
+<form class="ui-card max-w-4xl overflow-hidden" action="{{ route('products.store') }}" method="POST">
     @csrf
     <div class="grid gap-5 p-5 sm:grid-cols-2 sm:gap-6 sm:p-7">
         <div>

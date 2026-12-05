@@ -15,7 +15,7 @@
     </div>
 </div>
 
-<section class="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="activity-filters-heading">
+<section class="ui-filter-card" aria-labelledby="activity-filters-heading">
     <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
         <div>
             <h2 id="activity-filters-heading" class="text-base font-semibold text-slate-900">Find activity</h2>
@@ -27,11 +27,11 @@
     <form id="activity-filters-form" action="{{ route('activity-logs.index') }}" method="GET" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(11rem,0.4fr)_minmax(11rem,0.45fr)_minmax(10rem,0.35fr)_minmax(10rem,0.35fr)_auto] sm:items-end">
         <div>
             <label for="activity-search" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Search</label>
-            <input id="activity-search" type="search" name="search" value="{{ request('search') }}" placeholder="Search activity..." class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
+            <input id="activity-search" type="search" name="search" value="{{ request('search') }}" placeholder="Search activity..." class="ui-field">
         </div>
         <div>
             <label for="module" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Module</label>
-            <select name="module" id="module" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-700 shadow-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
+            <select name="module" id="module" class="ui-field">
                 <option value="">All modules</option>
                 @foreach ($modules as $module)
                     <option value="{{ $module }}" @selected(request('module') === $module)>{{ $module }}</option>
@@ -40,7 +40,7 @@
         </div>
         <div>
             <label for="activity-user" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">User</label>
-            <select name="user_name" id="activity-user" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-700 shadow-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
+            <select name="user_name" id="activity-user" class="ui-field">
                 <option value="">All users</option>
                 @foreach ($users as $activityUser)
                 <option value="{{ $activityUser->name }}" @selected($userFilter === $activityUser->name)>{{ $activityUser->name }}</option>
@@ -50,11 +50,11 @@
         </div>
         <div>
             <label for="activity-start-date" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Start date</label>
-            <input id="activity-start-date" type="date" name="start_date" value="{{ $startDate }}" max="{{ now()->toDateString() }}" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-700 shadow-sm outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
+            <input id="activity-start-date" type="date" name="start_date" value="{{ $startDate }}" max="{{ now()->toDateString() }}" class="ui-field">
         </div>
         <div>
             <label for="activity-end-date" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">End date</label>
-            <input id="activity-end-date" type="date" name="end_date" value="{{ $endDate }}" max="{{ now()->toDateString() }}" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-700 shadow-sm outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
+            <input id="activity-end-date" type="date" name="end_date" value="{{ $endDate }}" max="{{ now()->toDateString() }}" class="ui-field">
         </div>
         <div class="flex gap-2">
             <a href="{{ route('activity-logs.index') }}" class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2">Clear</a>
@@ -96,7 +96,7 @@
     @endif
 </div>
 
-<section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" aria-labelledby="activity-log-heading">
+<section class="ui-card overflow-hidden" aria-labelledby="activity-log-heading">
     <div class="flex flex-col gap-3 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div>
             <h2 id="activity-log-heading" class="text-base font-semibold text-slate-950">Recorded activity</h2>
@@ -118,7 +118,7 @@
                 <col class="w-32">
                 <col class="w-40">
             </colgroup>
-            <thead class="bg-slate-50/80 text-[11px] uppercase tracking-[0.12em] text-slate-500">
+            <thead class="ui-table-heading">
                 <tr>
                     <th scope="col" class="px-4 py-3.5 font-semibold">ID</th>
                     <th scope="col" class="px-4 py-3.5 font-semibold">User</th>

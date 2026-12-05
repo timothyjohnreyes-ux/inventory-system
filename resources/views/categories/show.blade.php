@@ -35,9 +35,9 @@
         <p class="mt-1 text-sm text-slate-500">Browse the supplies assigned to {{ $category->name }}.</p>
     </div>
 
-    <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div class="ui-card overflow-x-auto">
         <table class="min-w-[700px] w-full divide-y divide-slate-200 text-left text-sm">
-            <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
+            <thead class="ui-table-heading">
                 <tr>
                     <th scope="col" class="px-5 py-3.5 font-semibold">Supply</th>
                     <th scope="col" class="px-5 py-3.5 font-semibold">SKU</th>
@@ -75,7 +75,7 @@
 </section>
 
 @if (auth()->user()->isAdmin())
-<div id="editCategoryDetailModal" data-modal class="fixed inset-0 z-50 {{ $errors->any() && old('form_type') === 'edit_category_detail' ? 'flex' : 'hidden' }} items-center justify-center bg-slate-950/60 p-4">
+<div id="editCategoryDetailModal" data-modal class="fixed inset-0 z-50 {{ $errors->any() && old('form_type') === 'edit_category_detail' ? 'flex' : 'hidden' }} items-start justify-center overflow-y-auto overscroll-contain bg-slate-950/60 p-4 sm:items-center">
     <div class="w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20">
         <div class="flex items-center justify-between border-b border-slate-200 px-6 py-5">
             <div>

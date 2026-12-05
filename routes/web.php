@@ -119,6 +119,14 @@ Route::middleware(['auth', EnsureUserIsActive::class])->group(function () {
         Route::get('/stock-transactions', [StockTransactionController::class, 'index'])
             ->name('stock-transactions.index');
 
+        // Stock adjustment history
+        Route::get('/stock-adjustments', [StockAdjustmentController::class, 'index'])
+            ->name('stock-adjustments.index');
+    });
+
+    // Inventory operations - Admin and Staff
+    Route::middleware('role:admin,staff')->group(function () {
+
         // Generate and print stock transaction reports
         Route::get('/stock-transactions/report', [
             ReportController::class,
@@ -129,14 +137,6 @@ Route::middleware(['auth', EnsureUserIsActive::class])->group(function () {
             ReportController::class,
             'print',
         ])->name('stock-transactions.report.print');
-
-        // Stock adjustment history
-        Route::get('/stock-adjustments', [StockAdjustmentController::class, 'index'])
-            ->name('stock-adjustments.index');
-    });
-
-    // Inventory operations - Admin and Staff
-    Route::middleware('role:admin,staff')->group(function () {
 
         // Stock In / Stock Out
         Route::post('/stock-transactions', [StockTransactionController::class, 'store'])

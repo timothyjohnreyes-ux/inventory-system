@@ -8,14 +8,14 @@
         <p class="mt-2 text-sm text-slate-500">Group related supplies so inventory stays easy to browse.</p>
     </div>
 @if (auth()->user()->isAdmin())
-    <button type="button" data-modal-open="addCategoryModal" class="inline-flex w-fit items-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-sky-600/20 transition hover:bg-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2">
+    <button type="button" data-modal-open="addCategoryModal" class="ui-button-primary w-fit">
         <svg aria-hidden="true" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m-7-7h14" /></svg>
         Add Supply Category
     </button>
 @endif
 </div>
 
-<section class="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="category-filters-heading">
+<section class="ui-filter-card" aria-labelledby="category-filters-heading">
     <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
         <div>
             <h2 id="category-filters-heading" class="text-base font-semibold text-slate-900">Find Supply Categories</h2>
@@ -27,11 +27,11 @@
     <form id="category-filters-form" action="{{ route('categories.index') }}" method="GET" class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(12rem,0.4fr)_auto] sm:items-end">
         <div>
             <label for="category-search" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Search</label>
-            <input id="category-search" type="search" name="search" value="{{ $search }}" placeholder="Supply category name or description" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
+            <input id="category-search" type="search" name="search" value="{{ $search }}" placeholder="Supply category name or description" class="ui-field">
         </div>
         <div>
             <label for="category-sort" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Sort by</label>
-            <select name="sort" id="category-sort" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-700 shadow-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
+            <select name="sort" id="category-sort" class="ui-field">
                 <option value="newest" @selected($sort === 'newest')>Newest first</option>
                 <option value="oldest" @selected($sort === 'oldest')>Oldest first</option>
                 <option value="name_asc" @selected($sort === 'name_asc')>Name: A-Z</option>
@@ -39,7 +39,7 @@
             </select>
         </div>
         <div class="flex gap-2">
-            <a href="{{ route('categories.index') }}" class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2">Clear</a>
+            <a href="{{ route('categories.index') }}" class="ui-button-secondary">Clear</a>
         </div>
     </form>
 </section>
@@ -64,7 +64,7 @@
     @endif
 </div>
 
-<div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+<div class="ui-card overflow-hidden">
     <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
         <div>
             <h2 class="text-sm font-semibold text-slate-900">All Supply Categories</h2>
@@ -74,7 +74,7 @@
     </div>
     <div class="overflow-x-auto">
         <table class="min-w-[560px] w-full table-fixed divide-y divide-slate-200 text-left text-sm">
-        <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
+        <thead class="ui-table-heading">
             <tr>
                 <th scope="col" class="w-14 px-4 py-3.5 font-semibold">ID</th>
                 <th scope="col" class="w-1/4 px-4 py-3.5 font-semibold">Name</th>
@@ -142,7 +142,7 @@
 <div id="category-pagination" class="mt-6 {{ $categories->hasPages() ? '' : 'hidden' }}">{{ $categories->links() }}</div>
 
 @if (auth()->user()->isAdmin())
-<div id="addCategoryModal" data-modal class="fixed inset-0 z-50 {{ $errors->any() && old('form_type') !== 'edit_category' ? 'flex' : 'hidden' }} items-center justify-center bg-slate-950/60 p-4">
+<div id="addCategoryModal" data-modal class="fixed inset-0 z-50 {{ $errors->any() && old('form_type') !== 'edit_category' ? 'flex' : 'hidden' }} items-start justify-center overflow-y-auto overscroll-contain bg-slate-950/60 p-4 sm:items-center">
     <div class="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20">
         <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
             <h2 class="text-lg font-semibold text-slate-900">Add Supply Category</h2>
@@ -171,7 +171,7 @@
 </div>
 
 @if (auth()->user()->isAdmin())
-<div id="editCategoryModal" data-modal class="fixed inset-0 z-50 {{ $errors->any() && old('form_type') === 'edit_category' ? 'flex' : 'hidden' }} items-center justify-center bg-slate-950/60 p-4">
+<div id="editCategoryModal" data-modal class="fixed inset-0 z-50 {{ $errors->any() && old('form_type') === 'edit_category' ? 'flex' : 'hidden' }} items-start justify-center overflow-y-auto overscroll-contain bg-slate-950/60 p-4 sm:items-center">
     <div class="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20">
         <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
             <h2 class="text-lg font-semibold text-slate-900">Edit Supply Category</h2>

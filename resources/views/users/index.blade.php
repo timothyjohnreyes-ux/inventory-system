@@ -7,7 +7,7 @@
         <h1 class="text-3xl font-bold tracking-tight text-slate-950">User Management</h1>
         <p class="mt-2 text-sm text-slate-500">Manage Admin, Staff, and Viewer accounts.</p>
     </div>
-    <button type="button" data-modal-open="addUserModal" class="inline-flex w-fit items-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-sky-600/20 transition hover:bg-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2">
+    <button type="button" data-modal-open="addUserModal" class="ui-button-primary w-fit">
         <svg aria-hidden="true" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m-7-7h14" /></svg>
         Add user
     </button>
@@ -24,7 +24,7 @@
 </div>
 @endif
 
-<section class="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="user-filters-heading">
+<section class="ui-filter-card" aria-labelledby="user-filters-heading">
     <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
         <div>
             <h2 id="user-filters-heading" class="text-base font-semibold text-slate-900">Find users</h2>
@@ -36,11 +36,11 @@
     <form id="user-filters-form" action="{{ route('users.index') }}" method="GET" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(12rem,0.45fr)_minmax(12rem,0.45fr)_auto] sm:items-end">
         <div>
             <label for="user-search" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Search</label>
-            <input id="user-search" type="search" name="search" value="{{ $search }}" placeholder="Name or email address" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
+            <input id="user-search" type="search" name="search" value="{{ $search }}" placeholder="Name or email address" class="ui-field">
         </div>
         <div>
             <label for="user-role" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Role</label>
-            <select id="user-role" name="role" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-700 shadow-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
+            <select id="user-role" name="role" class="ui-field">
                 <option value="">All roles</option>
                 <option value="admin" @selected($role === 'admin')>Admin</option>
                 <option value="staff" @selected($role === 'staff')>Staff</option>
@@ -49,7 +49,7 @@
         </div>
         <div>
             <label for="user-status" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Account status</label>
-            <select id="user-status" name="status" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-700 shadow-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100">
+            <select id="user-status" name="status" class="ui-field">
                 <option value="">All statuses</option>
                 <option value="active" @selected($status === 'active')>Active</option>
                 <option value="inactive" @selected($status === 'inactive')>Inactive</option>
@@ -85,7 +85,7 @@
     @endif
 </div>
 
-<section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" aria-labelledby="users-list-heading">
+<section class="ui-card overflow-hidden" aria-labelledby="users-list-heading">
     <div class="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div>
             <h2 id="users-list-heading" class="text-sm font-semibold text-slate-900">All users</h2>
@@ -96,7 +96,7 @@
 
     <div class="overflow-x-auto">
         <table class="min-w-[760px] w-full divide-y divide-slate-200 text-left text-sm">
-            <thead class="bg-slate-50/80 text-[11px] uppercase tracking-[0.12em] text-slate-500">
+            <thead class="ui-table-heading">
                 <tr>
                     <th scope="col" class="w-20 px-5 py-3.5 font-semibold sm:px-6">ID</th>
                     <th scope="col" class="px-5 py-3.5 font-semibold">User</th>
@@ -159,7 +159,7 @@
 
 <div id="users-pagination" class="mt-6 {{ $users->hasPages() ? '' : 'hidden' }}">{{ $users->links() }}</div>
 
-<div id="addUserModal" data-modal role="dialog" aria-modal="true" aria-labelledby="add-user-title" class="fixed inset-0 z-50 {{ $errors->any() && old('form_context') === 'add_user' ? 'flex' : 'hidden' }} items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+<div id="addUserModal" data-modal role="dialog" aria-modal="true" aria-labelledby="add-user-title" class="fixed inset-0 z-50 {{ $errors->any() && old('form_context') === 'add_user' ? 'flex' : 'hidden' }} items-start justify-center overflow-y-auto overscroll-contain bg-slate-950/60 p-4 backdrop-blur-sm sm:items-center">
     <div class="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20">
         <div class="flex items-center justify-between border-b border-slate-200 px-6 py-5">
             <div>
@@ -250,7 +250,7 @@
     </div>
 </div>
 
-<div id="editUserModal" data-modal role="dialog" aria-modal="true" aria-labelledby="edit-user-title" class="fixed inset-0 z-50 {{ $errors->any() && old('form_context') === 'edit_user' ? 'flex' : 'hidden' }} items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+<div id="editUserModal" data-modal role="dialog" aria-modal="true" aria-labelledby="edit-user-title" class="fixed inset-0 z-50 {{ $errors->any() && old('form_context') === 'edit_user' ? 'flex' : 'hidden' }} items-start justify-center overflow-y-auto overscroll-contain bg-slate-950/60 p-4 backdrop-blur-sm sm:items-center">
     <div class="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20">
         <div class="flex items-center justify-between border-b border-slate-200 px-6 py-5">
             <div>
