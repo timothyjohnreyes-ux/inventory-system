@@ -234,10 +234,12 @@
                         &minus;{{ number_format($transaction->quantity) }}
                         @endif
                     </td>
-                    <td class="overflow-hidden px-1 py-2 text-slate-600 sm:px-2 sm:py-3.5" title="{{ $transaction->remarks ?? '' }}">
+                    <td class="overflow-hidden px-1 py-2 text-slate-600 sm:px-2 sm:py-3.5" title="{{ filled($transaction->remarks) ? $transaction->remarks : ($transaction->type === 'in' ? 'Stock received' : '') }}">
                         <span class="block truncate">
                             @if (filled($transaction->remarks))
                             {{ $transaction->remarks }}
+                            @elseif ($transaction->type === 'in')
+                            Stock received
                             @else
                             &mdash;
                             @endif

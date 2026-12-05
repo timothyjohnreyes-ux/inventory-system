@@ -155,4 +155,28 @@ class StockTransactionControllerTest extends TestCase
             ->assertDontSeeText('Regular restock')
             ->assertDontSeeText('Issued to Operations');
     }
+
+    public function test_index_displays_generic_remarks_for_stock_in_without_remarks(): void
+    {
+        $admin = User::factory()->create([
+            'role' => User::ROLE_ADMIN,
+            'is_active' => true,
+        ]);
+        $product = Product::factory()->create();
+
+        StockTransaction::create([
+            'product_id' => $product->id,
+            'user_id' => $admin->id,
+            'type' => 'in',
+            'quantity' => 3,
+            'remarks' => null,
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->get(route('stock-transactions.index'));
+
+        $response->assertOk()
+            ->assertSeeText('Stock received')
+            ->assertSee('title="Stock received"', false);
+    }
 }
