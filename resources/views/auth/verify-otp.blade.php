@@ -34,6 +34,11 @@
                 </div>
             @endif
 
+            @php
+                $resendAvailableAt = (int) session('password_reset_otp_resend_available_at', 0);
+                $resendSeconds = max(0, $resendAvailableAt - now()->timestamp);
+            @endphp
+
             <form method="POST" action="{{ route('password.otp.verify') }}" class="mt-7 space-y-5" novalidate>
                 @csrf
                 <div>
@@ -47,7 +52,7 @@
                 </button>
             </form>
 
-            <p class="mt-7 text-center text-sm text-slate-500">Didn’t receive it? <a href="{{ route('password.request') }}" class="font-semibold text-sky-700 transition hover:text-sky-800 hover:underline">Request another code</a></p>
+            <p class="mt-7 text-center text-sm text-slate-500">Didn’t receive it? <a href="{{ route('password.request') }}" data-otp-resend-control data-resend-available-at="{{ $resendAvailableAt }}" data-default-label="Request another code" @if ($resendSeconds > 0) aria-disabled="true" tabindex="-1" @endif class="font-semibold transition {{ $resendSeconds > 0 ? 'pointer-events-none text-slate-400' : 'text-sky-700 hover:text-sky-800 hover:underline' }}">{{ $resendSeconds > 0 ? "Request another code in {$resendSeconds}s" : 'Request another code' }}</a></p>
         </div>
     </main>
 </body>

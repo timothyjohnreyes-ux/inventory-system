@@ -114,6 +114,7 @@ class PasswordResetOtpController extends Controller
             ]);
             $request->session()->put('password_reset_email', $email);
             $request->session()->put('password_reset_otp_requested', true);
+            $request->session()->put('password_reset_otp_resend_available_at', $now->copy()->addSeconds(60)->timestamp);
 
             return redirect()
                 ->route('password.otp.form')
@@ -123,6 +124,7 @@ class PasswordResetOtpController extends Controller
         if ($this->otpFailuresAreLimited($user->id)) {
             $request->session()->put('password_reset_email', $email);
             $request->session()->put('password_reset_otp_requested', true);
+            $request->session()->put('password_reset_otp_resend_available_at', $now->copy()->addSeconds(60)->timestamp);
 
             return redirect()
                 ->route('password.otp.form')
@@ -139,6 +141,10 @@ class PasswordResetOtpController extends Controller
         ) {
             $request->session()->put('password_reset_email', $email);
             $request->session()->put('password_reset_otp_requested', true);
+            $request->session()->put(
+                'password_reset_otp_resend_available_at',
+                $existingOtp->sent_at->copy()->addSeconds(60)->timestamp
+            );
 
             if ((int) $request->session()->get('password_reset_user_id') !== $user->id) {
                 $request->session()->forget([
@@ -173,9 +179,11 @@ class PasswordResetOtpController extends Controller
             'password_reset_user_id',
             'password_reset_verified_at',
             'password_reset_otp_requested',
+            'password_reset_otp_resend_available_at',
         ]);
         $request->session()->put('password_reset_email', $email);
         $request->session()->put('password_reset_otp_requested', true);
+        $request->session()->put('password_reset_otp_resend_available_at', $now->copy()->addSeconds(60)->timestamp);
 
         // Send the OTP email.
         try {
@@ -184,7 +192,10 @@ class PasswordResetOtpController extends Controller
             );
         } catch (Throwable $exception) {
             PasswordResetOtp::where('user_id', $user->id)->delete();
-            $request->session()->forget('password_reset_otp_requested');
+            $request->session()->forget([
+                'password_reset_otp_requested',
+                'password_reset_otp_resend_available_at',
+            ]);
 
             report($exception);
 
@@ -274,6 +285,8 @@ class PasswordResetOtpController extends Controller
                 'otp' => 'Invalid or expired verification code.',
             ]);
         }
+
+        Cache::forget("password-reset-otp-failures:{$user->id}");
 
         // Regenerate session ID after successful verification.
         $request->session()->regenerate();
@@ -455,6 +468,7 @@ class PasswordResetOtpController extends Controller
             'password_reset_user_id',
             'password_reset_verified_at',
             'password_reset_otp_requested',
+            'password_reset_otp_resend_available_at',
         ]);
 
         // Regenerate session ID.

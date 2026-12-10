@@ -18,7 +18,9 @@ class DashboardController extends Controller
         $categories = Category::all();
 
         $totalProducts = Product::count();
-        $totalQuantity = Product::sum('quantity');
+        $totalQuantity = Product::query()
+            ->where('is_active', true)
+            ->sum('quantity');
         $totalDepartments = Department::count();
 
         $stockStatus = Product::toBase()

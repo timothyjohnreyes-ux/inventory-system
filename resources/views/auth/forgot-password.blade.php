@@ -34,14 +34,19 @@
                 </div>
             @endif
 
+            @php
+                $resendAvailableAt = (int) session('password_reset_otp_resend_available_at', 0);
+                $resendSeconds = max(0, $resendAvailableAt - now()->timestamp);
+            @endphp
+
             <form method="POST" action="{{ route('password.email') }}" class="mt-7 space-y-5" novalidate>
                 @csrf
                 <div>
                     <label for="email" class="mb-2 block text-sm font-semibold text-slate-700">Email address</label>
                     <input type="email" id="email" name="email" value="{{ old('email') }}" autocomplete="email" required autofocus placeholder="you@example.com" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-4 focus:ring-sky-100">
                 </div>
-                <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-sky-700 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-sky-700/20 transition hover:bg-sky-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-200">
-                    Send verification code
+                <button type="submit" data-otp-resend-control data-resend-available-at="{{ $resendAvailableAt }}" data-default-label="Send verification code" @disabled($resendSeconds > 0) class="inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-200 {{ $resendSeconds > 0 ? 'cursor-not-allowed bg-slate-400 shadow-none' : 'bg-sky-700 shadow-lg shadow-sky-700/20 hover:bg-sky-800' }}">
+                    <span data-otp-resend-label>{{ $resendSeconds > 0 ? "Send code in {$resendSeconds}s" : 'Send verification code' }}</span>
                     <svg aria-hidden="true" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4.75 12h14.5m0 0-6-6m6 6-6 6" /></svg>
                 </button>
             </form>

@@ -40,6 +40,74 @@ mobileNavigationMediaQuery.addEventListener('change', ({ matches }) => {
 
 setMobileNavigationOpen(false);
 
+document.querySelectorAll('[data-otp-resend-control]').forEach((control) => {
+    const availableAt = Number(control.dataset.resendAvailableAt);
+    const defaultLabel = control.dataset.defaultLabel || '';
+    const label = control.querySelector('[data-otp-resend-label]') || control;
+    const isButton = control instanceof HTMLButtonElement;
+    const isLink = control instanceof HTMLAnchorElement;
+
+    if (!Number.isFinite(availableAt) || availableAt <= 0 || (!isButton && !isLink)) {
+        return;
+    }
+
+    const updateResendControl = () => {
+        const secondsRemaining = Math.max(0, Math.ceil(availableAt - Date.now() / 1000));
+
+        if (secondsRemaining > 0) {
+            label.textContent = `${isButton ? 'Send code' : defaultLabel} in ${secondsRemaining}s`;
+
+            if (isButton) {
+                control.disabled = true;
+                control.classList.add('cursor-not-allowed', 'bg-slate-400', 'shadow-none');
+                control.classList.remove('bg-sky-700', 'shadow-lg', 'shadow-sky-700/20', 'hover:bg-sky-800');
+            }
+
+            if (isLink) {
+                control.setAttribute('aria-disabled', 'true');
+                control.setAttribute('tabindex', '-1');
+                control.classList.add('pointer-events-none', 'text-slate-400');
+                control.classList.remove('text-sky-700', 'hover:text-sky-800', 'hover:underline');
+            }
+
+            return true;
+        }
+
+        label.textContent = defaultLabel;
+
+        if (isButton) {
+            control.disabled = false;
+            control.classList.remove('cursor-not-allowed', 'bg-slate-400', 'shadow-none');
+            control.classList.add('bg-sky-700', 'shadow-lg', 'shadow-sky-700/20', 'hover:bg-sky-800');
+        }
+
+        if (isLink) {
+            control.removeAttribute('aria-disabled');
+            control.removeAttribute('tabindex');
+            control.classList.remove('pointer-events-none', 'text-slate-400');
+            control.classList.add('text-sky-700', 'hover:text-sky-800', 'hover:underline');
+        }
+
+        return false;
+    };
+
+    if (isLink) {
+        control.addEventListener('click', (event) => {
+            if (availableAt > Date.now() / 1000) {
+                event.preventDefault();
+            }
+        });
+    }
+
+    if (updateResendControl()) {
+        const countdown = window.setInterval(() => {
+            if (!updateResendControl()) {
+                window.clearInterval(countdown);
+            }
+        }, 1000);
+    }
+});
+
 if (productFiltersForm) {
     const searchInput = productFiltersForm.querySelector('[name="search"]');
     const categorySelect = productFiltersForm.querySelector('[name="category_id"]');
@@ -900,3 +968,148 @@ if (editUserForm) {
         }
     });
 }
+
+(() => {
+    const widget = document.getElementById('inventoryAssistantWidget');
+
+    if (!widget) return;
+
+    const toggleButton = document.getElementById('inventoryAssistantToggle');
+    const closeButton = document.getElementById('inventoryAssistantClose');
+    const panel = document.getElementById('inventoryAssistantPanel');
+    const form = document.getElementById('inventoryAssistantForm');
+    const messages = document.getElementById('assistantMessages');
+    const messageInput = document.getElementById('assistantMessage');
+    const sendButton = document.getElementById('assistantSendButton');
+    const status = document.getElementById('assistantStatus');
+    const conversationHistory = [];
+
+    if (!toggleButton || !closeButton || !panel || !form || !messages || !messageInput || !sendButton || !status) {
+        return;
+    }
+
+    const setPanelOpen = (isOpen) => {
+        panel.classList.toggle('hidden', !isOpen);
+        panel.setAttribute('aria-hidden', String(!isOpen));
+        toggleButton.setAttribute('aria-expanded', String(isOpen));
+        toggleButton.setAttribute('aria-label', isOpen ? 'Close Inventory Assistant' : 'Open Inventory Assistant');
+
+        if (isOpen) {
+            messageInput.focus();
+        } else {
+            toggleButton.focus();
+        }
+    };
+
+    const appendMessage = (label, content, isAssistant) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = isAssistant ? 'mr-auto max-w-[90%]' : 'ml-auto max-w-[90%]';
+
+        const messageLabel = document.createElement('p');
+        messageLabel.className = isAssistant
+            ? 'mb-1 px-1 text-[11px] font-semibold text-slate-500'
+            : 'mb-1 px-1 text-right text-[11px] font-semibold text-slate-500';
+        messageLabel.textContent = label;
+
+        const messageBubble = document.createElement('p');
+        messageBubble.className = isAssistant
+            ? 'whitespace-pre-wrap break-words rounded-2xl rounded-tl-md bg-white px-3 py-2.5 text-sm text-slate-700 shadow-sm'
+            : 'whitespace-pre-wrap break-words rounded-2xl rounded-tr-md bg-sky-700 px-3 py-2.5 text-sm text-white shadow-sm';
+        messageBubble.textContent = content;
+
+        wrapper.append(messageLabel, messageBubble);
+        messages.append(wrapper);
+        messages.scrollTop = messages.scrollHeight;
+    };
+
+    toggleButton.addEventListener('click', () => {
+        setPanelOpen(panel.classList.contains('hidden'));
+    });
+
+    closeButton.addEventListener('click', () => setPanelOpen(false));
+
+    widget.querySelectorAll('[data-assistant-prompt]').forEach((promptButton) => {
+        promptButton.addEventListener('click', () => {
+            messageInput.value = promptButton.dataset.assistantPrompt || '';
+            form.requestSubmit();
+        });
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !panel.classList.contains('hidden')) {
+            setPanelOpen(false);
+        }
+    });
+
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        if (sendButton.disabled) return;
+
+        const message = messageInput.value.trim();
+
+        if (!message) {
+            messageInput.focus();
+
+            return;
+        }
+
+        const formData = new FormData(form);
+        formData.set('message', message);
+        conversationHistory.slice(-8).forEach((turn, index) => {
+            formData.append(`history[${index}][role]`, turn.role);
+            formData.append(`history[${index}][content]`, turn.content);
+        });
+        appendMessage('You', message, false);
+        messageInput.value = '';
+        sendButton.disabled = true;
+        sendButton.textContent = 'Thinking...';
+        status.classList.remove('text-rose-600');
+        status.classList.add('text-slate-500');
+        status.textContent = 'Thinking...';
+
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: formData,
+                credentials: 'same-origin',
+            });
+            const data = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                const validationMessage = data.errors?.message?.[0];
+
+                throw new Error(validationMessage || data.message || 'The assistant could not respond. Please try again.');
+            }
+
+            if (typeof data.answer !== 'string') {
+                throw new Error('The assistant returned an unexpected response. Please try again.');
+            }
+
+            appendMessage('Inventory Assistant', data.answer, true);
+            conversationHistory.push(
+                {role: 'user', content: message},
+                {role: 'assistant', content: data.answer},
+            );
+
+            if (conversationHistory.length > 8) {
+                conversationHistory.splice(0, conversationHistory.length - 8);
+            }
+
+            status.textContent = '';
+        } catch (error) {
+            status.classList.remove('text-slate-500');
+            status.classList.add('text-rose-600');
+            status.textContent = error instanceof Error
+                ? error.message
+                : 'The assistant could not respond. Please try again.';
+        } finally {
+            sendButton.disabled = false;
+            sendButton.textContent = 'Send';
+        }
+    });
+})();

@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DepartmentController;
+use App\Http\Controllers\InventoryAssistantController;
 use App\Http\Controllers\PasswordResetOtpController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ReportController;
@@ -114,6 +115,10 @@ Route::middleware(['auth', EnsureUserIsActive::class])->group(function () {
 
         Route::resource('categories', CategoryController::class)
             ->only(['index', 'show']);
+
+        Route::post('/assistant/chat', [InventoryAssistantController::class, 'chat'])
+            ->middleware('throttle:10,1')
+            ->name('assistant.chat');
 
         // Stock transaction history
         Route::get('/stock-transactions', [StockTransactionController::class, 'index'])

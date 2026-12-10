@@ -252,6 +252,82 @@ default => 'Inventory',
         </div>
     </div>
 
+    @auth
+    <div id="inventoryAssistantWidget" class="fixed bottom-4 right-4 z-40 flex flex-col items-end sm:bottom-6 sm:right-6">
+        <section
+            id="inventoryAssistantPanel"
+            role="dialog"
+            aria-modal="false"
+            aria-labelledby="inventoryAssistantTitle"
+            aria-hidden="true"
+            class="mb-3 hidden w-[90vw] max-w-sm overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20 sm:mb-4">
+            <header class="flex items-center justify-between gap-3 bg-sky-700 px-4 py-3 text-white">
+                <div>
+                    <h2 id="inventoryAssistantTitle" class="text-sm font-semibold">Inventory Assistant</h2>
+                    <p class="mt-0.5 text-xs text-sky-100">Ask about current stock levels</p>
+                </div>
+                <button
+                    type="button"
+                    id="inventoryAssistantClose"
+                    class="rounded-lg p-2 text-sky-100 transition hover:bg-sky-600 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    aria-label="Close Inventory Assistant">
+                    <svg aria-hidden="true" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m6 6 12 12M18 6 6 18" />
+                    </svg>
+                </button>
+            </header>
+
+            <div id="assistantMessages" class="flex max-h-72 min-h-44 flex-col gap-3 overflow-y-auto bg-slate-50 p-3" role="log" aria-live="polite" aria-relevant="additions text">
+                <div class="mr-auto max-w-[90%]">
+                    <p class="mb-1 px-1 text-[11px] font-semibold text-slate-500">Inventory Assistant</p>
+                    <p class="whitespace-pre-wrap break-words rounded-2xl rounded-tl-md bg-white px-3 py-2.5 text-sm text-slate-700 shadow-sm">Hello! I can check stock, compare supplies, review recent movements, and estimate stock value from recorded prices.</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 border-t border-slate-100 bg-white px-3 pt-3" aria-label="Suggested questions">
+                <button type="button" data-assistant-prompt="List the supplies that are low on stock and how many are left." class="rounded-full border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700">Low stock</button>
+                <button type="button" data-assistant-prompt="Which supplies are out of stock?" class="rounded-full border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700">Out of stock</button>
+                <button type="button" data-assistant-prompt="Summarize the most recent stock movements." class="rounded-full border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700">Recent movements</button>
+            </div>
+
+            <form id="inventoryAssistantForm" action="{{ route('assistant.chat') }}" method="POST" class="border-t border-slate-200 bg-white p-3">
+                @csrf
+                <label for="assistantMessage" class="sr-only">Your question</label>
+                <div class="flex items-end gap-2">
+                    <textarea
+                        id="assistantMessage"
+                        name="message"
+                        rows="2"
+                        maxlength="1000"
+                        required
+                        placeholder="Ask about your inventory..."
+                        class="min-h-11 min-w-0 flex-1 resize-none rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-100"></textarea>
+                    <button
+                        id="assistantSendButton"
+                        type="submit"
+                        class="inline-flex h-11 shrink-0 items-center justify-center rounded-xl bg-sky-600 px-4 text-sm font-semibold text-white transition hover:bg-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60">
+                        Send
+                    </button>
+                </div>
+                <p id="assistantStatus" class="mt-2 min-h-4 text-xs text-slate-500" role="status" aria-live="polite"></p>
+            </form>
+        </section>
+
+        <button
+            id="inventoryAssistantToggle"
+            type="button"
+            aria-label="Open Inventory Assistant"
+            aria-controls="inventoryAssistantPanel"
+            aria-expanded="false"
+            class="inline-flex h-14 w-14 items-center justify-center rounded-full bg-sky-700 text-white shadow-lg shadow-sky-900/25 transition hover:-translate-y-0.5 hover:bg-sky-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2">
+            <svg aria-hidden="true" class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8M8 14h5m7-2a8 8 0 0 1-8 8 8.7 8.7 0 0 1-4-.98L4 20l.98-4A8 8 0 1 1 20 12Z" />
+            </svg>
+            <span class="sr-only">Open Inventory Assistant</span>
+        </button>
+    </div>
+    @endauth
+
     <div id="logoutConfirmModal" data-modal role="alertdialog" aria-modal="true" aria-labelledby="logout-confirm-title" aria-describedby="logout-confirm-description" class="fixed inset-0 z-[100] hidden items-start justify-center overflow-y-auto overscroll-contain bg-slate-950/60 p-4 backdrop-blur-sm sm:items-center">
         <div class="w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl shadow-slate-950/25">
             <div class="p-6 sm:p-7">
