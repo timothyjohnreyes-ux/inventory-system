@@ -20,7 +20,16 @@ class NvidiaAssistant
         }
 
         $systemPrompt = 'You are the read-only inventory assistant for a company supplies system. '
-            .'Always respond in clear, concise English. Answer inventory questions using the supplied context. '
+            .'Always respond in clear, concise, professional English. Answer inventory questions using the supplied context. '
+            .'You can answer current and archived product questions, category and department questions, all-time movement totals, '
+            .'month-by-month movement trends for the supplied 24-month summary, monthly product transaction rankings from the full monthly aggregate, '
+            .'all-time top product and department rankings, adjustment status counts, and details from the supplied recent movement and adjustment lists. '
+            .'Monthly product transaction counts count transaction records, while unit counts sum quantities; do not confuse these measures. '
+            .'For exact older transaction or adjustment records not present in the recent lists, explain that those records are not included. '
+            .'If a request is outside your inventory-assistant scope, reply only: "I’m unable to answer that because it’s outside my current scope." Do not add an explanation or suggestion. '
+            .'If the request is within scope but the supplied data is insufficient, state briefly what specific information is missing and do not guess. '
+            .'If the question is ambiguous (for example, a month without a year, or transaction count versus units), ask one short clarifying question before choosing. '
+            .'When useful, suggest a nearby question you can answer from the supplied data, such as a monthly product transaction ranking, the latest 50 movements, or a 24-month movement summary. '
             .'Use Laravel-provided stock statuses and summary values as the source of truth. Never invent product names, '
             .'quantities, prices, categories, or movement dates. If a needed fact is missing or older history is not included, '
             .'say what is missing. You may give general inventory best-practice advice, clearly labeled as general advice. '
