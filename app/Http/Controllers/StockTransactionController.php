@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\StockTransaction;
 use App\Models\User;
 use App\Services\ActivityLogger;
+use App\Services\StockLevelAlertNotifier;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,7 +17,7 @@ use Illuminate\Validation\ValidationException;
 
 class StockTransactionController extends Controller
 {
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, StockLevelAlertNotifier $stockAlertNotifier): RedirectResponse
     {
         // Step 1: Validate the submitted data
         $validated = $request->validate([
@@ -34,12 +35,16 @@ class StockTransactionController extends Controller
         ]);
 
         // Step 2: Process the stock movement safely
-        DB::transaction(function () use ($request, $validated) {
+        $previousQuantity = null;
+        $previousReorderLevel = null;
+        $product = DB::transaction(function () use ($request, $validated, &$previousQuantity, &$previousReorderLevel) {
             $product = Product::whereKey($validated['product_id'])
                 ->lockForUpdate()
                 ->firstOrFail();
 
             $quantity = (int) $validated['quantity'];
+            $previousQuantity = (int) $product->quantity;
+            $previousReorderLevel = (int) $product->reorder_level;
 
             $department = null;
 
@@ -103,7 +108,15 @@ class StockTransactionController extends Controller
                 'Stock',
                 $request->user()->name
             );
+
+            return $product->fresh();
         });
+
+        $stockAlertNotifier->notifyIfStatusWorsened(
+            $product,
+            $previousQuantity,
+            $previousReorderLevel
+        );
 
         // Step 5: Return a success message
         return redirect()

@@ -220,7 +220,7 @@ class InventoryAssistantController extends Controller
             report($exception);
 
             return response()->json([
-                'message' => 'Hindi ko makuha ang sagot ngayon dahil pansamantalang hindi available ang assistant. Pakisubukan ulit mamaya.',
+                'message' => 'The assistant is temporarily unavailable. Please try again.',
             ], 503);
         }
     }

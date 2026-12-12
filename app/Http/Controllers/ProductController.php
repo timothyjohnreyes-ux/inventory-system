@@ -7,6 +7,7 @@ use App\Models\Department;
 use App\Models\Product;
 use App\Models\StockTransaction;
 use App\Services\ActivityLogger;
+use App\Services\StockLevelAlertNotifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -109,7 +110,7 @@ class ProductController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(Request $request, StockLevelAlertNotifier $stockAlertNotifier)
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -142,6 +143,8 @@ class ProductController extends Controller
 
             return $product;
         });
+
+        $stockAlertNotifier->notifyIfStatusWorsened($product);
 
         ActivityLogger::log(
             'created',
@@ -178,9 +181,11 @@ class ProductController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, string $id, StockLevelAlertNotifier $stockAlertNotifier)
     {
         $product = Product::findOrFail($id);
+        $previousQuantity = (int) $product->quantity;
+        $previousReorderLevel = (int) $product->reorder_level;
         $returnToDetails = $request->input('form_type') === 'edit_product_detail';
 
         $validated = $request->validate([
@@ -200,6 +205,12 @@ class ProductController extends Controller
         }
 
         $product->save();
+
+        $stockAlertNotifier->notifyIfStatusWorsened(
+            $product,
+            $previousQuantity,
+            $previousReorderLevel
+        );
 
         ActivityLogger::log(
             'updated',

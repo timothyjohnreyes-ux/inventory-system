@@ -19,7 +19,7 @@ class PasswordResetOtpMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'TIM Inventory System - Password Reset OTP',
+            subject: config('app.name').' - Password Reset Verification Code',
         );
     }
 
@@ -27,6 +27,7 @@ class PasswordResetOtpMail extends Mailable
     {
         return new Content(
             view: 'emails.password-reset-otp',
+            text: 'emails.password-reset-otp-text',
             with: [
                 'otp' => $this->otp,
             ],

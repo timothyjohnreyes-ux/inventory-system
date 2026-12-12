@@ -142,11 +142,10 @@ default => 'Inventory',
                 </a>
                 @endif
 
-
                 <button
                     type="button"
                     data-modal-open="logoutConfirmModal"
-                    class="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700 transition hover:border-rose-300 hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 lg:hidden">
+                    class="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 lg:hidden">
                     <svg aria-hidden="true" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15.75 8.25V5.5A1.75 1.75 0 0 0 14 3.75H6.5A1.75 1.75 0 0 0 4.75 5.5v13A1.75 1.75 0 0 0 6.5 20.25H14a1.75 1.75 0 0 0 1.75-1.75v-2.75M10 12h10m0 0-3.5-3.5M20 12l-3.5 3.5" />
                     </svg>
@@ -165,7 +164,7 @@ default => 'Inventory',
                 <button
                     type="button"
                     data-modal-open="logoutConfirmModal"
-                    class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-white px-4 py-3 text-sm font-semibold text-rose-700 transition hover:border-rose-300 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2">
+                    class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2">
                     <svg aria-hidden="true" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15.75 8.25V5.5A1.75 1.75 0 0 0 14 3.75H6.5A1.75 1.75 0 0 0 4.75 5.5v13A1.75 1.75 0 0 0 6.5 20.25H14a1.75 1.75 0 0 0 1.75-1.75v-2.75M10 12h10m0 0-3.5-3.5M20 12l-3.5 3.5" />
                     </svg>
@@ -275,6 +274,16 @@ default => 'Inventory',
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m6 6 12 12M18 6 6 18" />
                     </svg>
                 </button>
+                <button
+                    type="button"
+                    id="inventoryAssistantHide"
+                    class="rounded-lg p-2 text-sky-100 transition hover:bg-sky-600 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    aria-label="Hide Inventory Assistant"
+                    title="Hide assistant">
+                    <svg aria-hidden="true" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7" />
+                    </svg>
+                </button>
             </header>
 
             <div id="assistantMessages" class="flex max-h-72 min-h-44 flex-col gap-3 overflow-y-auto bg-slate-50 p-3" role="log" aria-live="polite" aria-relevant="additions text">
@@ -326,21 +335,24 @@ default => 'Inventory',
             <span class="sr-only">Open Inventory Assistant</span>
         </button>
     </div>
+    <button
+        type="button"
+        id="inventoryAssistantRestore"
+        class="fixed right-0 top-1/2 z-40 hidden h-12 w-9 -translate-y-1/2 items-center justify-center rounded-l-xl bg-sky-700 text-white shadow-lg shadow-sky-900/20 transition hover:w-11 hover:bg-sky-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2"
+        aria-label="Show Inventory Assistant"
+        title="Show Inventory Assistant">
+        <svg aria-hidden="true" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m15 5-7 7 7 7" />
+        </svg>
+    </button>
     @endauth
 
     <div id="logoutConfirmModal" data-modal role="alertdialog" aria-modal="true" aria-labelledby="logout-confirm-title" aria-describedby="logout-confirm-description" class="fixed inset-0 z-[100] hidden items-start justify-center overflow-y-auto overscroll-contain bg-slate-950/60 p-4 backdrop-blur-sm sm:items-center">
         <div class="w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl shadow-slate-950/25">
             <div class="p-6 sm:p-7">
-                <div class="flex items-start gap-4">
-                    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 ring-1 ring-inset ring-rose-100">
-                        <svg aria-hidden="true" class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15.75 8.25V5.5A1.75 1.75 0 0 0 14 3.75H6.5A1.75 1.75 0 0 0 4.75 5.5v13A1.75 1.75 0 0 0 6.5 20.25H14a1.75 1.75 0 0 0 1.75-1.75v-2.75M10 12h10m0 0-3.5-3.5M20 12l-3.5 3.5" />
-                        </svg>
-                    </span>
-                    <div class="min-w-0 pt-0.5">
-                        <h2 id="logout-confirm-title" class="text-lg font-bold tracking-tight text-slate-950">Log out of Company Supplies Inventory System?</h2>
-                        <p id="logout-confirm-description" class="mt-2 text-sm leading-6 text-slate-600">You can sign back in anytime with your account.</p>
-                    </div>
+                <div>
+                    <h2 id="logout-confirm-title" class="text-lg font-semibold text-slate-950">Log out?</h2>
+                    <p id="logout-confirm-description" class="mt-2 text-sm leading-6 text-slate-600">Are you sure you want to log out?</p>
                 </div>
 
                 <div class="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">

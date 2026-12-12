@@ -665,7 +665,7 @@ if (adjustmentReason) {
 
         const sections = [
             { element: physicalField, active: reason === 'Physical Count' },
-            { element: deductField, active: ['Damaged', 'Expired'].includes(reason) },
+            { element: deductField, active: reason === 'Damaged' },
             { element: otherField, active: reason === 'Other' },
         ];
 
@@ -976,6 +976,8 @@ if (editUserForm) {
 
     const toggleButton = document.getElementById('inventoryAssistantToggle');
     const closeButton = document.getElementById('inventoryAssistantClose');
+    const hideButton = document.getElementById('inventoryAssistantHide');
+    const restoreButton = document.getElementById('inventoryAssistantRestore');
     const panel = document.getElementById('inventoryAssistantPanel');
     const form = document.getElementById('inventoryAssistantForm');
     const messages = document.getElementById('assistantMessages');
@@ -984,8 +986,27 @@ if (editUserForm) {
     const status = document.getElementById('assistantStatus');
     const conversationHistory = [];
 
-    if (!toggleButton || !closeButton || !panel || !form || !messages || !messageInput || !sendButton || !status) {
+    if (!toggleButton || !closeButton || !hideButton || !restoreButton || !panel || !form || !messages || !messageInput || !sendButton || !status) {
         return;
+    }
+
+    const hiddenPreferenceKey = 'inventoryAssistantHidden';
+    const setAssistantHidden = (isHidden) => {
+        widget.classList.toggle('hidden', isHidden);
+        restoreButton.classList.toggle('hidden', !isHidden);
+        restoreButton.classList.toggle('flex', isHidden);
+        localStorage.setItem(hiddenPreferenceKey, String(isHidden));
+
+        if (isHidden) {
+            panel.classList.add('hidden');
+            panel.setAttribute('aria-hidden', 'true');
+            toggleButton.setAttribute('aria-expanded', 'false');
+            toggleButton.setAttribute('aria-label', 'Open Inventory Assistant');
+        }
+    };
+
+    if (localStorage.getItem(hiddenPreferenceKey) === 'true') {
+        setAssistantHidden(true);
     }
 
     const setPanelOpen = (isOpen) => {
@@ -1027,6 +1048,14 @@ if (editUserForm) {
     });
 
     closeButton.addEventListener('click', () => setPanelOpen(false));
+    hideButton.addEventListener('click', () => {
+        setAssistantHidden(true);
+        restoreButton.focus();
+    });
+    restoreButton.addEventListener('click', () => {
+        setAssistantHidden(false);
+        toggleButton.focus();
+    });
 
     widget.querySelectorAll('[data-assistant-prompt]').forEach((promptButton) => {
         promptButton.addEventListener('click', () => {

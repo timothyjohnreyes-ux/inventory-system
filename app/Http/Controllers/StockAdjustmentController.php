@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Models\StockAdjustment;
 use App\Models\StockTransaction;
 use App\Services\ActivityLogger;
+use App\Services\StockLevelAlertNotifier;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,7 +25,7 @@ class StockAdjustmentController extends Controller
 
         $search = $request->input('search');
         $reason = $request->input('reason');
-        $reasons = ['Physical Count', 'Damaged', 'Expired', 'Other'];
+        $reasons = ['Physical Count', 'Damaged', 'Other'];
         $dateRules = [
             'start_date' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
             'end_date' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
@@ -87,7 +88,7 @@ class StockAdjustmentController extends Controller
 
             'reason' => [
                 'required',
-                Rule::in(['Physical Count', 'Damaged', 'Expired', 'Other']),
+                Rule::in(['Physical Count', 'Damaged', 'Other']),
             ],
 
             'counted_quantity' => [
@@ -98,7 +99,7 @@ class StockAdjustmentController extends Controller
             ],
 
             'deduct_quantity' => [
-                'required_if:reason,Damaged,Expired',
+                'required_if:reason,Damaged',
                 'nullable',
                 'integer',
                 'min:1',
@@ -141,7 +142,6 @@ class StockAdjustmentController extends Controller
                     break;
 
                 case 'Damaged':
-                case 'Expired':
                     $deductQuantity = (int) $validated['deduct_quantity'];
 
                     if ($deductQuantity > $oldQuantity) {
@@ -204,7 +204,11 @@ class StockAdjustmentController extends Controller
         );
     }
 
-    public function approve(Request $request, StockAdjustment $stockAdjustment): RedirectResponse
+    public function approve(
+        Request $request,
+        StockAdjustment $stockAdjustment,
+        StockLevelAlertNotifier $stockAlertNotifier
+    ): RedirectResponse
     {
         abort_unless($request->user()->isAdmin(), 403);
 
@@ -218,7 +222,15 @@ class StockAdjustmentController extends Controller
             'review_notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        DB::transaction(function () use ($stockAdjustment, $request, $validated) {
+        $previousQuantity = null;
+        $previousReorderLevel = null;
+        $product = DB::transaction(function () use (
+            $stockAdjustment,
+            $request,
+            $validated,
+            &$previousQuantity,
+            &$previousReorderLevel
+        ) {
             $adjustment = StockAdjustment::whereKey($stockAdjustment->id)
                 ->lockForUpdate()
                 ->firstOrFail();
@@ -232,6 +244,9 @@ class StockAdjustmentController extends Controller
             $product = Product::whereKey($adjustment->product_id)
                 ->lockForUpdate()
                 ->firstOrFail();
+
+            $previousQuantity = (int) $product->quantity;
+            $previousReorderLevel = (int) $product->reorder_level;
 
             $quantityChange = (int) $adjustment->new_quantity - (int) $adjustment->old_quantity;
 
@@ -280,7 +295,15 @@ class StockAdjustmentController extends Controller
                 'Inventory',
                 $request->user()->name
             );
+
+            return $product->fresh();
         });
+
+        $stockAlertNotifier->notifyIfStatusWorsened(
+            $product,
+            $previousQuantity,
+            $previousReorderLevel
+        );
 
         return back()->with('success', 'Stock adjustment approved successfully.');
     }
