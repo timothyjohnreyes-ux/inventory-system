@@ -61,47 +61,49 @@ Route::middleware('guest')->group(function () {
 Route::middleware(['auth', EnsureUserIsActive::class])->group(function () {
 
     // Admin only
-    Route::middleware('role:admin')->group(function () {
+    Route::prefix('admin')
+        ->middleware('role:admin')
+        ->group(function () {
 
-        // Product Management
-        Route::resource('products', ProductController::class)
-            ->only(['create', 'store', 'edit', 'update']);
+            // Product Management
+            Route::resource('products', ProductController::class)
+                ->only(['create', 'store', 'edit', 'update']);
 
-        Route::patch('/products/{id}/toggle-status', [ProductController::class, 'toggleStatus'])
-            ->name('products.toggle-status');
+            Route::patch('/products/{id}/toggle-status', [ProductController::class, 'toggleStatus'])
+                ->name('products.toggle-status');
 
-        // Category Management
-        Route::resource('categories', CategoryController::class)
-            ->only(['create', 'store', 'edit', 'update', 'destroy']);
+            // Category Management
+            Route::resource('categories', CategoryController::class)
+                ->only(['create', 'store', 'edit', 'update', 'destroy']);
 
-        // Stock Adjustment Approval / Rejection
-        Route::patch('/stock-adjustments/{stockAdjustment}/approve', [
-            StockAdjustmentController::class,
-            'approve',
-        ])->name('stock-adjustments.approve');
+            // Stock Adjustment Approval / Rejection
+            Route::patch('/stock-adjustments/{stockAdjustment}/approve', [
+                StockAdjustmentController::class,
+                'approve',
+            ])->name('stock-adjustments.approve');
 
-        Route::patch('/stock-adjustments/{stockAdjustment}/reject', [
-            StockAdjustmentController::class,
-            'reject',
-        ])->name('stock-adjustments.reject');
+            Route::patch('/stock-adjustments/{stockAdjustment}/reject', [
+                StockAdjustmentController::class,
+                'reject',
+            ])->name('stock-adjustments.reject');
 
-        // Activity Logs
-        Route::get('/activity-logs', [ActivityLogController::class, 'index'])
-            ->name('activity-logs.index');
+            // Activity Logs
+            Route::get('/activity-logs', [ActivityLogController::class, 'index'])
+                ->name('activity-logs.index');
 
-        // User Management - Admin only
-        Route::resource('users', UserController::class)
-            ->except(['show', 'destroy']);
+            // User Management - Admin only
+            Route::resource('users', UserController::class)
+                ->except(['show', 'destroy']);
 
-        // Department Management - Admin only
-        Route::resource('departments', DepartmentController::class)
-            ->only(['index', 'store', 'update']);
+            // Department Management - Admin only
+            Route::resource('departments', DepartmentController::class)
+                ->only(['index', 'store', 'update']);
 
-        Route::patch('/departments/{department}/toggle-status', [
-            DepartmentController::class,
-            'toggleStatus',
-        ])->name('departments.toggle-status');
-    });
+            Route::patch('/departments/{department}/toggle-status', [
+                DepartmentController::class,
+                'toggleStatus',
+            ])->name('departments.toggle-status');
+        });
 
     // Dashboard - All authenticated users
     Route::get('/dashboard', [DashboardController::class, 'index'])
